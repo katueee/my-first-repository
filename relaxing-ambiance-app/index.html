@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Chill Night">
+    <meta name="theme-color" content="#0a0a1a">
+    <link rel="apple-touch-icon" href="icons/icon-180.png">
+    <link rel="manifest" href="manifest.json">
+    <title>Chill Night - 入眠リラクゼーション</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="app">
+        <!-- Splash Screen -->
+        <div id="splash" class="screen active">
+            <div class="splash-content">
+                <div class="moon"></div>
+                <h1>Chill Night</h1>
+                <p class="subtitle">心地よい夜の音に包まれて</p>
+                <button id="start-btn" class="btn-glow" onclick="enterApp()">はじめる</button>
+            </div>
+            <div class="stars" id="stars"></div>
+        </div>
+
+        <!-- Main Screen -->
+        <div id="main" class="screen">
+            <!-- Visual Canvas -->
+            <canvas id="visual-canvas"></canvas>
+
+            <!-- Top Bar -->
+            <div class="top-bar">
+                <div class="timer-display" id="timer-display" onclick="openTimerModal()">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>
+                    </svg>
+                    <span id="timer-text">タイマー</span>
+                </div>
+            </div>
+
+            <!-- Scene Selector -->
+            <div class="scene-selector">
+                <button class="scene-tab active" data-scene="campfire" onclick="switchScene('campfire')">
+                    <span class="scene-icon">🔥</span>
+                    <span class="scene-label">焚き火</span>
+                </button>
+                <button class="scene-tab" data-scene="ocean" onclick="switchScene('ocean')">
+                    <span class="scene-icon">🌊</span>
+                    <span class="scene-label">海辺</span>
+                </button>
+                <button class="scene-tab" data-scene="forest" onclick="switchScene('forest')">
+                    <span class="scene-icon">🌲</span>
+                    <span class="scene-label">森林</span>
+                </button>
+                <button class="scene-tab" data-scene="rain" onclick="switchScene('rain')">
+                    <span class="scene-icon">🌧️</span>
+                    <span class="scene-label">雨音</span>
+                </button>
+            </div>
+
+            <!-- Bottom Controls -->
+            <div class="bottom-controls">
+                <!-- Volume Control -->
+                <div class="volume-section">
+                    <div class="volume-row">
+                        <span class="volume-label" id="main-sound-label">焚き火</span>
+                        <input type="range" id="main-volume" class="volume-slider" min="0" max="100" value="70" oninput="setMainVolume(this.value)">
+                    </div>
+                    <div class="volume-row">
+                        <span class="volume-label">BGM</span>
+                        <input type="range" id="bgm-volume" class="volume-slider" min="0" max="100" value="30" oninput="setBgmVolume(this.value)">
+                    </div>
+                </div>
+
+                <!-- Play Button -->
+                <div class="play-section">
+                    <button id="play-btn" class="play-button" onclick="togglePlay()">
+                        <svg id="play-icon" width="32" height="32" viewBox="0 0 24 24" fill="currentColor">
+                            <polygon points="5,3 19,12 5,21"/>
+                        </svg>
+                        <svg id="pause-icon" width="32" height="32" viewBox="0 0 24 24" fill="currentColor" style="display:none;">
+                            <rect x="5" y="3" width="4" height="18"/><rect x="15" y="3" width="4" height="18"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Timer Modal -->
+            <div id="timer-modal" class="modal">
+                <div class="modal-content">
+                    <h3>スリープタイマー</h3>
+                    <div class="timer-options">
+                        <button class="timer-btn" onclick="setTimer(0)">OFF</button>
+                        <button class="timer-btn" onclick="setTimer(15)">15分</button>
+                        <button class="timer-btn" onclick="setTimer(30)">30分</button>
+                        <button class="timer-btn" onclick="setTimer(45)">45分</button>
+                        <button class="timer-btn" onclick="setTimer(60)">60分</button>
+                        <button class="timer-btn" onclick="setTimer(90)">90分</button>
+                    </div>
+                    <button class="modal-close" onclick="closeTimerModal()">閉じる</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="audio-engine.js"></script>
+    <script src="visuals.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
