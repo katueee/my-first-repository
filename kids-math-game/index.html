@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="フラワーガーデン">
+<meta name="theme-color" content="#FFB6C1">
+<link rel="manifest" href="manifest.json">
+<title>まほうのフラワーガーデン</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;overflow:hidden;font-family:'M PLUS Rounded 1c',sans-serif;user-select:none;-webkit-user-select:none}
+body{background:linear-gradient(180deg,#FFF0F5 0%,#F8E8FF 30%,#E8F0FF 60%,#FFF0F5 100%);background-attachment:fixed}
+.screen{position:absolute;top:0;left:0;width:100%;height:100%;display:none;flex-direction:column;align-items:center;justify-content:center;transition:opacity .4s;opacity:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
+.screen.active{display:flex;opacity:1}
+.sparkle-bg{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.sparkle{position:absolute;width:6px;height:6px;background:radial-gradient(circle,#FFD700,transparent);border-radius:50%;animation:sparkleAnim 3s infinite}
+@keyframes sparkleAnim{0%,100%{opacity:0;transform:scale(0)}50%{opacity:1;transform:scale(1)}}
+.float{animation:float 3s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.bounce{animation:bounce .6s}
+@keyframes bounce{0%,100%{transform:scale(1)}30%{transform:scale(1.2)}60%{transform:scale(.95)}}
+.shake{animation:shake .5s}
+@keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+@keyframes popIn{0%{transform:scale(0);opacity:0}70%{transform:scale(1.1)}100%{transform:scale(1);opacity:1}}
+@keyframes slideUp{from{transform:translateY(60px);opacity:0}to{transform:translateY(0);opacity:1}}
+@keyframes rainbow{0%{filter:hue-rotate(0deg)}100%{filter:hue-rotate(360deg)}}
+@keyframes coinFly{0%{opacity:1;transform:translate(0,0) scale(1)}100%{opacity:0;transform:translate(var(--tx),var(--ty)) scale(.3)}}
+@keyframes heartFloat{0%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-80px) scale(.5)}}
+@keyframes confetti{0%{opacity:1;transform:translateY(0) rotate(0deg)}100%{opacity:0;transform:translateY(400px) rotate(720deg)}}
+.btn{border:none;border-radius:25px;padding:14px 36px;font-family:inherit;font-size:1.1rem;font-weight:700;cursor:pointer;transition:all .15s;box-shadow:0 4px 15px rgba(255,105,180,.3);position:relative;overflow:hidden}
+.btn:active{transform:scale(.95);box-shadow:0 2px 8px rgba(255,105,180,.2)}
+.btn-primary{background:linear-gradient(135deg,#FF69B4,#FF85C8);color:#fff}
+.btn-primary:hover{background:linear-gradient(135deg,#FF85C8,#FFA0D0)}
+.btn-answer{width:calc(50% - 10px);aspect-ratio:1.8;border-radius:20px;font-size:1.8rem;font-weight:900;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#fff,#FFF5FA);border:3px solid #FFD0E8;color:#8B5E83;box-shadow:0 4px 12px rgba(255,182,193,.3);transition:all .15s}
+.btn-answer:active{transform:scale(.95)}
+.btn-answer.correct{background:linear-gradient(135deg,#98FB98,#90EE90)!important;border-color:#5CB85C!important;color:#2E7D32!important;animation:bounce .5s}
+.btn-answer.wrong{background:linear-gradient(135deg,#FFB6B6,#FFA0A0)!important;border-color:#E57373!important;animation:shake .5s}
+.btn-answer.show-correct{background:linear-gradient(135deg,#98FB98,#90EE90)!important;border-color:#5CB85C!important;color:#2E7D32!important}
+.title-logo{font-size:2rem;font-weight:900;background:linear-gradient(135deg,#FF69B4,#BA55D3,#87CEEB);-webkit-background-clip:text;-webkit-text-fill-color:transparent;text-align:center;margin-bottom:10px;text-shadow:none;filter:drop-shadow(0 2px 4px rgba(255,105,180,.3))}
+.subtitle{font-size:1rem;color:#BA8FC7;margin-bottom:30px;text-align:center}
+.card{background:rgba(255,255,255,.9);border-radius:25px;padding:25px;border:2px solid #FFD0E8;box-shadow:0 8px 30px rgba(255,182,193,.2);backdrop-filter:blur(10px);max-width:380px;width:90%;position:relative;z-index:1}
+.progress-bar-bg{width:100%;height:16px;background:#FFF0F5;border-radius:10px;overflow:hidden;border:2px solid #FFD0E8}
+.progress-bar-fill{height:100%;background:linear-gradient(90deg,#FF69B4,#BA55D3);border-radius:10px;transition:width .5s ease}
+.coin-display{display:flex;align-items:center;gap:5px;font-size:1.1rem;font-weight:700;color:#DAA520}
+.streak-display{font-size:.9rem;color:#FF69B4;font-weight:700;min-height:24px}
+.stage-dot{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.2rem;font-weight:900;cursor:pointer;transition:all .2s;position:relative}
+.stage-dot.locked{background:#E8E0F0;color:#C0B0D0;cursor:default;border:2px solid #D0C0E0}
+.stage-dot.available{background:linear-gradient(135deg,#FFB6C1,#FFC0CB);color:#fff;border:2px solid #FF69B4;box-shadow:0 3px 10px rgba(255,105,180,.3);animation:float 2s ease-in-out infinite}
+.stage-dot.cleared{background:linear-gradient(135deg,#98FB98,#90EE90);color:#fff;border:2px solid #5CB85C;box-shadow:0 3px 10px rgba(144,238,144,.3)}
+.stage-dot .stars{position:absolute;bottom:-16px;font-size:.6rem;white-space:nowrap}
+.character-container{width:150px;height:150px;margin:0 auto}
+.character-container svg{width:100%;height:100%;filter:drop-shadow(0 4px 8px rgba(0,0,0,.1))}
+.question-text{font-size:2.8rem;font-weight:900;color:#6B4C6E;text-align:center;margin:15px 0;text-shadow:0 2px 4px rgba(107,76,110,.1)}
+.answers-grid{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;width:100%;max-width:340px}
+.dialogue-box{background:rgba(255,255,255,.95);border-radius:20px;padding:15px 20px;border:2px solid #FFD0E8;font-size:1rem;color:#6B4C6E;text-align:center;max-width:300px;position:relative;margin-top:10px;line-height:1.6}
+.dialogue-box::before{content:'';position:absolute;top:-10px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:10px solid transparent;border-right:10px solid transparent;border-bottom:10px solid #FFD0E8}
+.map-container{width:100%;max-width:380px;padding:20px;overflow-y:auto;max-height:70vh}
+.map-area{margin-bottom:20px;background:rgba(255,255,255,.7);border-radius:20px;padding:15px;border:2px solid #FFD0E8}
+.map-area-title{font-size:.95rem;font-weight:700;color:#BA55D3;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.map-stages{display:flex;gap:10px;justify-content:center}
+.top-bar{position:fixed;top:0;left:0;right:0;padding:10px 15px;display:flex;justify-content:space-between;align-items:center;z-index:100;background:rgba(255,240,245,.9);backdrop-filter:blur(10px);border-bottom:1px solid #FFD0E8}
+.story-text{font-size:1.05rem;color:#6B4C6E;line-height:2;text-align:center;padding:20px}
+.story-page{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 20px}
+.achievement-badge{display:inline-flex;align-items:center;gap:5px;background:linear-gradient(135deg,#FFD700,#FFA500);color:#fff;padding:5px 12px;border-radius:15px;font-size:.8rem;font-weight:700;animation:popIn .5s}
+.confetti-piece{position:fixed;width:10px;height:10px;z-index:1000;pointer-events:none;animation:confetti 2s forwards}
+.flying-coin{position:fixed;z-index:1000;pointer-events:none;font-size:1.5rem;animation:coinFly .8s forwards}
+.flying-heart{position:fixed;z-index:1000;pointer-events:none;font-size:1.5rem;animation:heartFloat 1s forwards}
+.combo-text{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);font-size:2rem;font-weight:900;z-index:1000;pointer-events:none;animation:popIn .5s forwards;text-shadow:0 2px 10px rgba(255,105,180,.5)}
+.garden-preview{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;padding:10px}
+.garden-flower{font-size:1.2rem;text-align:center;opacity:.3;transition:all .5s}
+.garden-flower.bloomed{opacity:1;animation:popIn .5s}
+.final-characters{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:20px 0}
+.final-characters .character-container{width:80px;height:80px}
+#quiz-screen .top-bar~*{padding-top:50px}
+.safe-area{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+.back-btn{background:none;border:none;font-size:1.5rem;cursor:pointer;padding:5px}
+.header-info{display:flex;gap:15px;align-items:center}
+.stage-info{font-size:.85rem;color:#BA55D3;font-weight:700}
+.question-counter{font-size:.85rem;color:#8B7D9B}
+.reward-container{display:flex;flex-direction:column;align-items:center;gap:10px;margin:15px 0}
+.stars-display{font-size:2rem;letter-spacing:5px}
+</style>
+</head>
+<body class="safe-area">
+<div class="sparkle-bg" id="sparkleBg"></div>
+
+<!-- Title Screen -->
+<div class="screen active" id="title-screen">
+  <div style="text-align:center;z-index:1">
+    <div style="font-size:4rem;margin-bottom:10px" class="float">🌸</div>
+    <div class="title-logo">まほうの<br>フラワーガーデン</div>
+    <div class="subtitle">たしざんのまほうで おはなをさかせよう！</div>
+    <div style="font-size:2rem;margin-bottom:25px">🐰✨🌷✨🐹</div>
+    <button class="btn btn-primary" onclick="Game.startGame()" style="font-size:1.2rem;padding:16px 50px">
+      はじめる ✨
+    </button>
+    <div style="margin-top:15px">
+      <button class="btn" style="background:linear-gradient(135deg,#E8D5F5,#F0E0FF);color:#9B59B6;font-size:.9rem;padding:10px 25px" onclick="Game.continueGame()">
+        つづきから 📖
+      </button>
+    </div>
+    <div style="margin-top:30px;font-size:.75rem;color:#C0A0D0">
+      🌈 1〜10のたしざん れんしゅう 🌈
+    </div>
+  </div>
+</div>
+
+<!-- Story Screen -->
+<div class="screen" id="story-screen">
+  <div class="story-page">
+    <div id="story-content"></div>
+    <button class="btn btn-primary" id="story-next-btn" style="margin-top:20px" onclick="Game.nextStoryPage()">
+      つぎへ ➤
+    </button>
+  </div>
+</div>
+
+<!-- Map Screen -->
+<div class="screen" id="map-screen">
+  <div style="text-align:center;padding-top:15px;z-index:1;width:100%">
+    <div style="font-size:1.2rem;font-weight:900;color:#BA55D3;margin-bottom:5px">🌸 フラワーガーデン 🌸</div>
+    <div style="display:flex;justify-content:center;gap:20px;margin-bottom:8px">
+      <div class="coin-display">⭐ <span id="map-coins">0</span></div>
+      <div style="font-size:.85rem;color:#8B7D9B;font-weight:700">🌷 <span id="map-flowers">0</span>/300</div>
+    </div>
+    <div style="width:90%;max-width:350px;margin:0 auto 10px">
+      <div class="progress-bar-bg">
+        <div class="progress-bar-fill" id="map-progress" style="width:0%"></div>
+      </div>
+    </div>
+    <div class="map-container" id="map-container"></div>
+  </div>
+</div>
+
+<!-- Stage Intro Screen -->
+<div class="screen" id="stage-intro-screen">
+  <div style="text-align:center;z-index:1">
+    <div style="font-size:.95rem;color:#BA55D3;font-weight:700;margin-bottom:5px" id="stage-area-name"></div>
+    <div style="font-size:1.3rem;font-weight:900;color:#6B4C6E;margin-bottom:15px" id="stage-title"></div>
+    <div class="character-container float" id="stage-character"></div>
+    <div class="dialogue-box" id="stage-dialogue"></div>
+    <button class="btn btn-primary" style="margin-top:25px;font-size:1.1rem;padding:14px 40px" onclick="Game.startQuiz()">
+      スタート！ 🌟
+    </button>
+  </div>
+</div>
+
+<!-- Quiz Screen -->
+<div class="screen" id="quiz-screen">
+  <div class="top-bar">
+    <button class="back-btn" onclick="Game.goToMap()">🏠</button>
+    <div class="header-info">
+      <div class="stage-info" id="quiz-stage-info"></div>
+      <div class="coin-display">⭐ <span id="quiz-coins">0</span></div>
+    </div>
+  </div>
+  <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px 20px 30px;width:100%;z-index:1">
+    <div style="width:100%;max-width:340px;margin-bottom:8px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px">
+        <div class="question-counter" id="quiz-counter"></div>
+        <div class="streak-display" id="quiz-streak"></div>
+      </div>
+      <div class="progress-bar-bg">
+        <div class="progress-bar-fill" id="quiz-progress" style="width:0%"></div>
+      </div>
+    </div>
+    <div class="character-container" id="quiz-character" style="width:100px;height:100px;margin-bottom:5px"></div>
+    <div id="quiz-character-msg" style="font-size:.85rem;color:#BA55D3;font-weight:700;min-height:22px;margin-bottom:5px"></div>
+    <div class="question-text" id="quiz-question"></div>
+    <div class="answers-grid" id="quiz-answers"></div>
+  </div>
+</div>
+
+<!-- Stage Clear Screen -->
+<div class="screen" id="stage-clear-screen">
+  <div style="text-align:center;z-index:1">
+    <div style="font-size:1.5rem;font-weight:900;color:#FF69B4;margin-bottom:10px">🎉 ステージクリア！ 🎉</div>
+    <div class="character-container float" id="clear-character" style="width:120px;height:120px"></div>
+    <div class="card" style="margin:15px auto">
+      <div class="reward-container">
+        <div class="stars-display" id="clear-stars"></div>
+        <div style="font-size:1rem;color:#6B4C6E" id="clear-score"></div>
+        <div style="font-size:1.1rem;color:#DAA520;font-weight:700" id="clear-coins-earned"></div>
+      </div>
+      <div id="clear-message" style="color:#6B4C6E;font-size:.95rem;line-height:1.6;margin-top:10px"></div>
+      <div id="clear-achievement" style="margin-top:10px"></div>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:15px;justify-content:center">
+      <button class="btn" style="background:linear-gradient(135deg,#E8D5F5,#F0E0FF);color:#9B59B6" onclick="Game.goToMap()">マップへ 🗺️</button>
+      <button class="btn btn-primary" id="clear-next-btn" onclick="Game.nextStage()">つぎへ ➤</button>
+    </div>
+  </div>
+</div>
+
+<!-- Final Screen -->
+<div class="screen" id="final-screen">
+  <div style="text-align:center;z-index:1;padding:20px;overflow-y:auto;max-height:100vh">
+    <div style="font-size:2rem;font-weight:900;background:linear-gradient(135deg,#FF69B4,#BA55D3,#87CEEB,#FFD700);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:10px;animation:rainbow 3s infinite">
+      🌈 おめでとう！！ 🌈
+    </div>
+    <div style="font-size:1.1rem;color:#6B4C6E;margin-bottom:15px;line-height:1.8">
+      300もんぜんぶクリア！<br>
+      まほうのフラワーガーデンが<br>かんせいしました！✨
+    </div>
+    <div style="font-size:3rem;margin:10px 0">🏆</div>
+    <div class="card" style="margin:10px auto">
+      <div style="font-size:1rem;color:#BA55D3;font-weight:700;margin-bottom:10px">🌸 にじいろフラワーフェスティバル 🌸</div>
+      <div class="final-characters" id="final-characters"></div>
+      <div class="garden-preview" id="final-garden"></div>
+      <div style="margin-top:10px;font-size:.9rem;color:#6B4C6E;line-height:1.8" id="final-stats"></div>
+    </div>
+    <button class="btn btn-primary" style="margin-top:15px" onclick="Game.goToMap()">ガーデンをみる 🌷</button>
+  </div>
+</div>
+
+<script>
+const CHARACTERS = [
+  {name:'ミミちゃん',animal:'うさぎ',color:'#FFB6C1',area:'ミミちゃんの おはなばたけ',
+   greet:'いっしょに おはなを さかせようね！',encourage:'がんばって！ミミが おうえんしてるよ！',
+   correct:['すごーい！','やったね！','さすがだね！','ぴょんぴょん！'],
+   wrong:['だいじょうぶ！もういっかい！','おしかったね！','つぎは できるよ！'],
+   clear:'やったー！おはなが さいたよ！'},
+  {name:'ハムちゃん',animal:'ハムスター',color:'#FFDAB9',area:'ハムちゃんの おはなばたけ',
+   greet:'ハムちゃんと いっしょに がんばろう！',encourage:'ひまわりの たねみたいに がんばって！',
+   correct:['やったでちゅ！','すごいでちゅ！','かっこいい！','ハムハム！'],
+   wrong:['だいじょうぶでちゅ！','つぎは きっと！','いっしょに がんばろう！'],
+   clear:'おはなが いっぱい！うれしいでちゅ！'},
+  {name:'にゃんこ',animal:'ねこ',color:'#E8E0F0',area:'にゃんこの おはなばたけ',
+   greet:'にゃんこと あそぼう にゃ～！',encourage:'きっと できるにゃ！',
+   correct:['すごいにゃ！','にゃーん！','さすがにゃ！','パーフェクトにゃ！'],
+   wrong:['だいじょうぶにゃ！','もういちど にゃ！','がんばるにゃ！'],
+   clear:'おはなが きれいだにゃ～！'},
+  {name:'わんちゃん',animal:'こいぬ',color:'#DEB887',area:'わんちゃんの おはなばたけ',
+   greet:'わんわん！いっしょに あそぼう！',encourage:'しっぽ ふりふり おうえんしてるよ！',
+   correct:['わんだふる！','すごいわん！','やったわん！','さいこう！'],
+   wrong:['だいじょうぶわん！','つぎは できるわん！','おうえんしてるわん！'],
+   clear:'おはなが いっぱいで うれしいわん！'},
+  {name:'パンちゃん',animal:'パンダ',color:'#F0F0F0',area:'パンちゃんの おはなばたけ',
+   greet:'パンちゃんと おはなを そだてよう！',encourage:'ささのように まっすぐ がんばろう！',
+   correct:['すばらしい！','パンパン！','すごいね！','てんさい！'],
+   wrong:['のんびり いこうね！','もういちど やってみよう！','おしいっ！'],
+   clear:'きれいな おはなが さいたよ！'},
+  {name:'リッちゃん',animal:'りす',color:'#D2691E',area:'リッちゃんの おはなばたけ',
+   greet:'どんぐりみたいに コロコロ がんばろう！',encourage:'リッちゃんの しっぽが ゆれてるよ！',
+   correct:['すごいリス！','やったリス！','かっこいいリス！','さすがリス！'],
+   wrong:['だいじょうぶリス！','つぎは きっとリス！','がんばるリス！'],
+   clear:'おはなと どんぐりで いっぱいリス！'},
+  {name:'ピッちゃん',animal:'ことり',color:'#87CEEB',area:'ピッちゃんの おはなばたけ',
+   greet:'ピッちゃんと おそらの おはなを さかせよう！',encourage:'おうたで おうえんするよ♪',
+   correct:['ピピピ！すごい！','さえずりー！','やったピー！','すてき♪'],
+   wrong:['だいじょうぶピー！','つぎは できるピー！','がんばれピー♪'],
+   clear:'おはなの うえで うたうよ ピピピ♪'},
+  {name:'コンちゃん',animal:'こぎつね',color:'#FF8C00',area:'コンちゃんの おはなばたけ',
+   greet:'コンコン！まほうの おはなを さかせよう！',encourage:'あきの はっぱみたいに キラキラ がんばろう！',
+   correct:['コンコン！すごい！','やったコン！','さすがコン！','すばらしいコン！'],
+   wrong:['コンコン だいじょうぶ！','つぎは できるコン！','いっしょに がんばるコン！'],
+   clear:'おはなが もりいっぱいに さいたコン！'},
+  {name:'メーちゃん',animal:'ひつじ',color:'#FFFAF0',area:'メーちゃんの おはなばたけ',
+   greet:'メーメー！ふわふわの おはなを さかせよう！',encourage:'くもみたいに ふわふわ がんばろう！',
+   correct:['メーメー！すごい！','やったメー！','ふわふわ すてき！','さいこうメー！'],
+   wrong:['メーメー だいじょうぶ！','ゆっくり やろうメー！','つぎは できるメー！'],
+   clear:'ふわふわの おはなが さいたメー！'},
+  {name:'レインちゃん',animal:'ユニコーン',color:'#DDA0DD',area:'レインちゃんの にじいろガーデン',
+   greet:'にじいろの まほうで さいごの おはなを さかせよう！',encourage:'きみの ちからは まほうみたい！',
+   correct:['マジカル！','にじいろー！','キラキラ すごい！','まほうつかいみたい！'],
+   wrong:['だいじょうぶ！にじは まっている！','つぎは きっと！','まほうは きえない！'],
+   clear:'にじいろフラワーガーデン かんせい！'}
+];
+
+function createCharacterSVG(index, size) {
+  const s = size || 200;
+  const chars = [
+    // 0: Rabbit
+    `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="80" cy="45" rx="18" ry="45" fill="#FFB6C1" stroke="#FF69B4" stroke-width="2"/>
+      <ellipse cx="80" cy="45" rx="12" ry="38" fill="#FFF0F5"/>
+      <ellipse cx="120" cy="45" rx="18" ry="45" fill="#FFB6C1" stroke="#FF69B4" stroke-width="2"/>
+      <ellipse cx="120" cy="45" rx="12" ry="38" fill="#FFF0F5"/>
+      <circle cx="100" cy="120" r="55" fill="#FFB6C1" stroke="#FF69B4" stroke-width="2"/>
+      <circle cx="100" cy="115" r="48" fill="#FFF0F5"/>
+      <circle cx="82" cy="108" r="10" fill="#4A2040"/>
+      <circle cx="85" cy="105" r="3" fill="#fff"/>
+      <circle cx="118" cy="108" r="10" fill="#4A2040"/>
+      <circle cx="121" cy="105" r="3" fill="#fff"/>
+      <ellipse cx="100" cy="122" rx="5" ry="3.5" fill="#FF69B4"/>
+      <path d="M92 130 Q100 138 108 130" fill="none" stroke="#FF69B4" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="72" cy="120" r="8" fill="#FFB6C1" opacity=".5"/>
+      <circle cx="128" cy="120" r="8" fill="#FFB6C1" opacity=".5"/>
+      <circle cx="130" cy="40" r="8" fill="#FF69B4"/>
+      <circle cx="130" cy="40" r="5" fill="#FFB6C1"/>
+      <ellipse cx="65" cy="155" rx="15" ry="10" fill="#FFB6C1" stroke="#FF69B4" stroke-width="1.5"/>
+      <ellipse cx="135" cy="155" rx="15" ry="10" fill="#FFB6C1" stroke="#FF69B4" stroke-width="1.5"/>
+    </svg>`,
+    // 1: Hamster
+    `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="70" cy="65" r="18" fill="#FFDAB9" stroke="#E8A862" stroke-width="2"/>
+      <circle cx="70" cy="65" r="12" fill="#FFF0E0"/>
+      <circle cx="130" cy="65" r="18" fill="#FFDAB9" stroke="#E8A862" stroke-width="2"/>
+      <circle cx="130" cy="65" r="12" fill="#FFF0E0"/>
+      <circle cx="100" cy="115" r="55" fill="#FFDAB9" stroke="#E8A862" stroke-width="2"/>
+      <circle cx="100" cy="118" r="45" fill="#FFF5E8"/>
+      <circle cx="65" cy="115" r="20" fill="#FFDAB9" stroke="#E8A862" stroke-width="1.5"/>
+      <circle cx="135" cy="115" r="20" fill="#FFDAB9" stroke="#E8A862" stroke-width="1.5"/>
+      <circle cx="85" cy="105" r="9" fill="#4A2040"/>
+      <circle cx="87" cy="103" r="3" fill="#fff"/>
+      <circle cx="115" cy="105" r="9" fill="#4A2040"/>
+      <circle cx="117" cy="103" r="3" fill="#fff"/>
+      <ellipse cx="100" cy="118" rx="4.5" ry="3" fill="#E8A862"/>
+      <path d="M93 125 Q100 132 107 125" fill="none" stroke="#E8A862" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="70" cy="118" r="8" fill="#FFCBA4" opacity=".5"/>
+      <circle cx="130" cy="118" r="8" fill="#FFCBA4" opacity=".5"/>
+      <ellipse cx="100" cy="165" rx="12" ry="8" fill="#FFDAB9" stroke="#E8A862" stroke-width="1.5"/>
+    </svg>`,
+    // 2: Cat
+    `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+      <polygon points="65,55 55,15 90,60" fill="#E8E0F0" stroke="#C0A8D0" stroke-width="2"/>
+      <polygon points="68,55 60,22 87,58" fill="#FFF0FF"/>
+      <polygon points="135,55 145,15 110,60" fill="#E8E0F0" stroke="#C0A8D0" stroke-width="2"/>
+      <polygon points="132,55 140,22 113,58" fill="#FFF0FF"/>
+      <circle cx="100" cy="110" r="55" fill="#E8E0F0" stroke="#C0A8D0" stroke-width="2"/>
+      <circle cx="100" cy="108" r="48" fill="#FFF8FF"/>
+      <circle cx="82" cy="100" r="11" fill="#6A5ACD"/>
+      <ellipse cx="82" cy="100" rx="5" ry="10" fill="#2D1B4E"/>
+      <circle cx="84" cy="97" r="3" fill="#fff"/>
+      <circle cx="118" cy="100" r="11" fill="#6A5ACD"/>
+      <ellipse cx="118" cy="100" rx="5" ry="10" fill="#2D1B4E"/>
+      <circle cx="120" cy="97" r="3" fill="#fff"/>
+      <ellipse cx="100" cy="115" rx="4" ry="3" fill="#FFB6C1"/>
+      <path d="M93 122 Q100 128 107 122" fill="none" stroke="#C0A8D0" stroke-width="2" stroke-linecap="round"/>
+      <line x1="60" y1="105" x2="78" y2="110" stroke="#C0A8D0" stroke-width="1.5"/>
+      <line x1="60" y1="115" x2="78" y2="115" stroke="#C0A8D0" stroke-width="1.5"/>
+      <line x1="122" y1="110" x2="140" y2="105" stroke="#C0A8D0" stroke-width="1.5"/>
+      <line x1="122" y1="115" x2="140" y2="115" stroke="#C0A8D0" stroke-width="1.5"/>
+      <circle cx="74" cy="115" r="7" fill="#FFB6C1" opacity=".4"/>
+      <circle cx="126" cy="115" r="7" fill="#FFB6C1" opacity=".4"/>
+      <circle cx="100" cy="55" r="8" fill="#BA55D3" opacity=".8"/>
+      <circle cx="100" cy="55" r="5" fill="#DDA0DD"/>
+    </svg>`,
+    // 3: Puppy
+    `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="60" cy="85" rx="22" ry="38" fill="#DEB887" stroke="#C4975A" stroke-width="2" transform="rotate(-15,60,85)"/>
+      <ellipse cx="60" cy="85" rx="16" ry="30" fill="#F5DEB3" transform="rotate(-15,60,85)"/>
+      <ellipse cx="140" cy="85" rx="22" ry="38" fill="#DEB887" stroke="#C4975A" stroke-width="2" transform="rotate(15,140,85)"/>
+      <ellipse cx="140" cy="85" rx="16" ry="30" fill="#F5DEB3" transform="rotate(15,140,85)"/>
+      <circle cx="100" cy="115" r="52" fill="#DEB887" stroke="#C4975A" stroke-width="2"/>
+      <circle cx="100" cy="118" r="38" fill="#F5DEB3"/>
+      <circle cx="84" cy="105" r="10" fill="#4A2040"/>
+      <circle cx="86" cy="102" r="3" fill="#fff"/>
+      <circle cx="116" cy="105" r="10" fill="#4A2040"/>
+      <circle cx="118" cy="102" r="3" fill="#fff"/>
+      <ellipse cx="100" cy="118" rx="7" ry="5" fill="#4A2040"/>
+      <path d="M90 128 Q100 138 110 128" fill="#FF6B6B" stroke="none"/>
+      <circle cx="75" cy="118" r="7" fill="#FFB6C1" opacity=".4"/>
+      <circle cx="125" cy="118" r="7" fill="#FFB6C1" opacity=".4"/>
+      <path d="M85 60 L95 70 Q100 62 105 70 L115 60" fill="#FF4444" stroke="#CC0000" stroke-width="1"/>
+    </svg>`,
+    // 4: Panda
+    `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="68" cy="60" r="20" fill="#333"/>
+      <circle cx="132" cy="60" r="20" fill="#333"/>
+      <circle cx="100" cy="115" r="55" fill="#F8F8F8" stroke="#DDD" stroke-width="2"/>
+      <ellipse cx="80" cy="102" rx="20" ry="16" fill="#333" rx="18"/>
+      <circle cx="82" cy="100" r="10" fill="#fff"/>
+      <circle cx="84" cy="98" r="6" fill="#333"/>
+      <circle cx="86" cy="96" r="2" fill="#fff"/>
+      <ellipse cx="120" cy="102" rx="20" ry="16" fill="#333"/>
+      <circle cx="118" cy="100" r="10" fill="#fff"/>
+      <circle cx="116" cy="98" r="6" fill="#333"/>
+      <circle cx="114" cy="96" r="2" fill="#fff"/>
+      <ellipse cx="100" cy="120" rx="6" ry="4" fill="#333"/>
+      <path d="M93 128 Q100 134 107 128" fill="none" stroke="#333" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="76" cy="122" r="8" fill="#FFB6C1" opacity=".5"/>
+      <circle cx="124" cy="122" r="8" fill="#FFB6C1" opacity=".5"/>
+      <circle cx="100" cy="52" r="10" fill="#FF69B4"/>
+      <circle cx="92" cy="48" r="5" fill="#FFB6C1"/>
+      <circle cx="108" cy="48" r="4" fill="#FFB6C1"/>
+      <circle cx="100" cy="44" r="3" fill="#FF1493"/>
+    </svg>`,
+    // 5: Squirrel
+    `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+      <path d="M140 130 Q170 90 160 50 Q150 30 135 50 Q130 70 130 100" fill="#D2691E" stroke="#8B4513" stroke-width="2"/>
+      <path d="M143 125 Q165 90 157 55 Q150 40 140 55 Q135 72 135 100" fill="#E8A862"/>
+      <polygon points="75,68 68,40 88,65" fill="#D2691E" stroke="#8B4513" stroke-width="1.5"/>
+      <polygon points="78,68 72,45 86,66" fill="#FFDAB9"/>
+      <polygon points="125,68 132,40 112,65" fill="#D2691E" stroke="#8B4513" stroke-width="1.5"/>
+      <polygon points="122,68 128,45 114,66" fill="#FFDAB9"/>
+      <circle cx="100" cy="110" r="48" fill="#D2691E" stroke="#8B4513" stroke-width="2"/>
+      <circle cx="100" cy="115" r="35" fill="#FFDAB9"/>
+      <circle cx="86" cy="102" r="8" fill="#4A2040"/>
+      <circle cx="88" cy="100" r="2.5" fill="#fff"/>
+      <circle cx="114" cy="102" r="8" fill="#4A2040"/>
+      <circle cx="116" cy="100" r="2.5" fill="#fff"/>
+      <ellipse cx="100" cy="114" rx="4" ry="3" fill="#8B4513"/>
+      <path d="M94 120 Q100 126 106 120" fill="none" stroke="#8B4513" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="80" cy="112" r="6" fill="#FFB6C1" opacity=".4"/>
+      <circle cx="120" cy="112" r="6" fill="#FFB6C1" opacity=".4"/>
+    </svg>`,
+    // 6: Bird
+    `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="100" cy="110" r="52" fill="#87CEEB" stroke="#5CACEE" stroke-width="2"/>
+      <circle cx="100" cy="105" r="45" fill="#B0E0FF"/>
+      <ellipse cx="55" cy="115" rx="22" ry="14" fill="#87CEEB" stroke="#5CACEE" stroke-width="1.5" transform="rotate(-10,55,115)"/>
+      <ellipse cx="145" cy="115" rx="22" ry="14" fill="#87CEEB" stroke="#5CACEE" stroke-width="1.5" transform="rotate(10,145,115)"/>
+      <circle cx="84" cy="95" r="12" fill="#fff"/>
+      <circle cx="86" cy="94" r="8" fill="#4A2040"/>
+      <circle cx="88" cy="92" r="3" fill="#fff"/>
+      <circle cx="116" cy="95" r="12" fill="#fff"/>
+      <circle cx="114" cy="94" r="8" fill="#4A2040"/>
+      <circle cx="112" cy="92" r="3" fill="#fff"/>
+      <polygon points="100,108 90,118 100,115 110,118" fill="#FFD700" stroke="#DAA520" stroke-width="1.5"/>
+      <circle cx="78" cy="108" r="6" fill="#FFB6C1" opacity=".5"/>
+      <circle cx="122" cy="108" r="6" fill="#FFB6C1" opacity=".5"/>
+      <path d="M60 70 Q55 60 65 65" fill="none" stroke="#FF69B4" stroke-width="2"/>
+      <text x="55" y="60" font-size="16" fill="#FF69B4">♪</text>
+      <circle cx="100" cy="55" r="5" fill="#FFD700"/>
+      <polygon points="100,48 97,55 103,55" fill="#FFD700"/>
+    </svg>`,
+    // 7: Fox
+    `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+      <polygon points="65,65 52,18 92,62" fill="#FF8C00" stroke="#E07000" stroke-width="2"/>
+      <polygon points="70,62 58,28 88,60" fill="#FFD700"/>
+      <polygon points="135,65 148,18 108,62" fill="#FF8C00" stroke="#E07000" stroke-width="2"/>
+      <polygon points="130,62 142,28 112,60" fill="#FFD700"/>
+      <circle cx="100" cy="112" r="52" fill="#FF8C00" stroke="#E07000" stroke-width="2"/>
+      <path d="M100 75 Q60 95 65 140 Q80 160 100 155 Q120 160 135 140 Q140 95 100 75Z" fill="#FFF8DC"/>
+      <circle cx="82" cy="100" r="9" fill="#4A2040"/>
+      <circle cx="84" cy="98" r="3" fill="#fff"/>
+      <circle cx="118" cy="100" r="9" fill="#4A2040"/>
+      <circle cx="120" cy="98" r="3" fill="#fff"/>
+      <ellipse cx="100" cy="115" rx="5" ry="3.5" fill="#333"/>
+      <path d="M94 122 Q100 127 106 122" fill="none" stroke="#E07000" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="74" cy="112" r="7" fill="#FFB6C1" opacity=".4"/>
+      <circle cx="126" cy="112" r="7" fill="#FFB6C1" opacity=".4"/>
+      <path d="M145 135 Q160 100 150 80" fill="none" stroke="#FF8C00" stroke-width="8" stroke-linecap="round"/>
+      <circle cx="150" cy="80" r="5" fill="#FFF8DC"/>
+    </svg>`,
+    // 8: Sheep
+    `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="70" cy="60" r="15" fill="#FFF8F0"/>
+      <circle cx="100" cy="50" r="18" fill="#FFF8F0"/>
+      <circle cx="130" cy="60" r="15" fill="#FFF8F0"/>
+      <circle cx="60" cy="80" r="15" fill="#FFF8F0"/>
+      <circle cx="140" cy="80" r="15" fill="#FFF8F0"/>
+      <circle cx="100" cy="115" r="50" fill="#FFF8F0" stroke="#E8D5C0" stroke-width="2"/>
+      <circle cx="55" cy="105" r="13" fill="#FFF8F0"/>
+      <circle cx="145" cy="105" r="13" fill="#FFF8F0"/>
+      <circle cx="65" cy="130" r="12" fill="#FFF8F0"/>
+      <circle cx="135" cy="130" r="12" fill="#FFF8F0"/>
+      <circle cx="100" cy="115" r="35" fill="#FFDAB9"/>
+      <circle cx="85" cy="108" r="8" fill="#4A2040"/>
+      <circle cx="87" cy="106" r="2.5" fill="#fff"/>
+      <circle cx="115" cy="108" r="8" fill="#4A2040"/>
+      <circle cx="117" cy="106" r="2.5" fill="#fff"/>
+      <ellipse cx="100" cy="120" rx="4" ry="2.5" fill="#E8A862"/>
+      <path d="M94 126 Q100 132 106 126" fill="none" stroke="#E8A862" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="78" cy="118" r="6" fill="#FFB6C1" opacity=".5"/>
+      <circle cx="122" cy="118" r="6" fill="#FFB6C1" opacity=".5"/>
+      <circle cx="115" cy="52" r="7" fill="#FF69B4"/>
+      <circle cx="115" cy="52" r="4.5" fill="#FFB6C1"/>
+    </svg>`,
+    // 9: Unicorn
+    `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+      <polygon points="100,8 93,55 107,55" fill="#FFD700" stroke="#DAA520" stroke-width="1.5"/>
+      <polygon points="100,15 96,50 104,50" fill="#FFF8DC"/>
+      <circle cx="100" cy="115" r="52" fill="#F8F0FF" stroke="#DDA0DD" stroke-width="2"/>
+      <circle cx="100" cy="112" r="45" fill="#FFF8FF"/>
+      <path d="M55 65 Q50 55 58 50 Q65 48 68 58 Q72 48 80 50 Q88 55 82 65" fill="#FFB6C1"/>
+      <path d="M82 65 Q78 55 85 52 Q92 50 95 58 Q98 50 105 52 Q112 55 108 65" fill="#DDA0DD"/>
+      <path d="M108 65 Q104 55 112 52 Q118 50 120 58 Q124 50 130 52 Q138 55 132 65" fill="#87CEEB"/>
+      <path d="M132 65 Q128 55 135 52 Q140 50 142 58 Q145 50 148 55 Q150 60 145 65" fill="#98FB98"/>
+      <circle cx="82" cy="105" r="11" fill="#E0C0FF"/>
+      <circle cx="84" cy="103" r="7" fill="#6A3D8E"/>
+      <circle cx="86" cy="101" r="2.5" fill="#fff"/>
+      <circle cx="118" cy="105" r="11" fill="#E0C0FF"/>
+      <circle cx="116" cy="103" r="7" fill="#6A3D8E"/>
+      <circle cx="114" cy="101" r="2.5" fill="#fff"/>
+      <ellipse cx="100" cy="118" rx="4" ry="3" fill="#DDA0DD"/>
+      <path d="M93 126 Q100 133 107 126" fill="none" stroke="#DDA0DD" stroke-width="2.5" stroke-linecap="round"/>
+      <circle cx="75" cy="118" r="7" fill="#FFB6C1" opacity=".4"/>
+      <circle cx="125" cy="118" r="7" fill="#FFB6C1" opacity=".4"/>
+      <text x="60" y="90" font-size="12" fill="#FFD700">✦</text>
+      <text x="130" y="80" font-size="10" fill="#FFD700">✦</text>
+      <text x="45" y="105" font-size="8" fill="#DDA0DD">✦</text>
+      <text x="150" y="100" font-size="9" fill="#87CEEB">✦</text>
+    </svg>`
+  ];
+  return chars[index] || chars[0];
+}
+
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+let audioCtx;
+function getAudioCtx(){if(!audioCtx)audioCtx=new AudioCtx();return audioCtx;}
+
+function playSound(type) {
+  try {
+    const ctx = getAudioCtx();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    gain.gain.value = 0.15;
+    if (type === 'correct') {
+      osc.frequency.setValueAtTime(523, ctx.currentTime);
+      osc.frequency.setValueAtTime(659, ctx.currentTime + 0.1);
+      osc.frequency.setValueAtTime(784, ctx.currentTime + 0.2);
+      gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.4);
+      osc.start(ctx.currentTime);
+      osc.stop(ctx.currentTime + 0.4);
+    } else if (type === 'wrong') {
+      osc.frequency.setValueAtTime(330, ctx.currentTime);
+      osc.frequency.setValueAtTime(294, ctx.currentTime + 0.15);
+      gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.3);
+      osc.start(ctx.currentTime);
+      osc.stop(ctx.currentTime + 0.3);
+    } else if (type === 'clear') {
+      [523,659,784,1047].forEach((f,i)=>{
+        const o=ctx.createOscillator(),g=ctx.createGain();
+        o.connect(g);g.connect(ctx.destination);
+        g.gain.value=0.12;
+        o.frequency.value=f;
+        g.gain.exponentialRampToValueAtTime(0.01,ctx.currentTime+i*0.15+0.3);
+        o.start(ctx.currentTime+i*0.15);o.stop(ctx.currentTime+i*0.15+0.3);
+      });
+    } else if (type === 'combo') {
+      osc.frequency.setValueAtTime(784, ctx.currentTime);
+      osc.frequency.setValueAtTime(1047, ctx.currentTime + 0.08);
+      gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.25);
+      osc.start(ctx.currentTime);
+      osc.stop(ctx.currentTime + 0.25);
+    }
+  } catch(e) {}
+}
+
+const Game = {
+  state: null,
+  questions: [],
+  currentQuestions: [],
+  currentQIndex: 0,
+  stageCorrect: 0,
+  streak: 0,
+  answering: false,
+  storyPage: 0,
+
+  defaultState() {
+    return {
+      currentStage: 1,
+      completedStages: {},
+      coins: 0,
+      totalCorrect: 0,
+      totalAnswered: 0,
+      bestStreak: 0,
+      achievements: [],
+      gardenFlowers: []
+    };
+  },
+
+  init() {
+    this.loadState();
+    this.generateAllQuestions();
+    this.createSparkles();
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(()=>{});
+    }
+  },
+
+  loadState() {
+    try {
+      const saved = localStorage.getItem('flowerGarden');
+      this.state = saved ? JSON.parse(saved) : this.defaultState();
+    } catch(e) { this.state = this.defaultState(); }
+  },
+
+  saveState() {
+    try { localStorage.setItem('flowerGarden', JSON.stringify(this.state)); } catch(e) {}
+  },
+
+  generateAllQuestions() {
+    const pairs = [];
+    for (let a = 1; a <= 10; a++) {
+      for (let b = 1; b <= 10; b++) {
+        pairs.push([a, b]);
+      }
+    }
+    this.questions = [];
+    for (let round = 0; round < 3; round++) {
+      const shuffled = [...pairs].sort(() => Math.random() - 0.5);
+      this.questions.push(...shuffled);
+    }
+  },
+
+  getCharacterIndex(stage) {
+    return Math.floor((stage - 1) / 3);
+  },
+
+  getCharacter(stage) {
+    return CHARACTERS[this.getCharacterIndex(stage)];
+  },
+
+  createSparkles() {
+    const bg = document.getElementById('sparkleBg');
+    for (let i = 0; i < 25; i++) {
+      const s = document.createElement('div');
+      s.className = 'sparkle';
+      s.style.left = Math.random() * 100 + '%';
+      s.style.top = Math.random() * 100 + '%';
+      s.style.animationDelay = Math.random() * 3 + 's';
+      s.style.width = s.style.height = (3 + Math.random() * 5) + 'px';
+      bg.appendChild(s);
+    }
+  },
+
+  showScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    const screen = document.getElementById(id);
+    screen.style.opacity = '0';
+    screen.classList.add('active');
+    requestAnimationFrame(() => { screen.style.opacity = '1'; });
+  },
+
+  startGame() {
+    this.state = this.defaultState();
+    this.saveState();
+    this.storyPage = 0;
+    this.showStory();
+  },
+
+  continueGame() {
+    this.loadState();
+    if (this.state.totalAnswered > 0) {
+      this.showMap();
+    } else {
+      this.startGame();
+    }
+  },
+
+  showStory() {
+    const pages = [
+      {text:'むかしむかし、にじの むこうに\n「ゆめいろの もり」という\nうつくしい もりが ありました。',emoji:'🌈🌳'},
+      {text:'もりには\n「まほうのフラワーガーデン」\nがあって、おはなが さくと\nどうぶつたちは\nみんな しあわせでした。',emoji:'🌷🌸🌹'},
+      {text:'ある ひ、いたずらな かぜが ふいて\nおはなの たねが ぜんぶ\nとんでいって しまいました！',emoji:'💨🍃'},
+      {text:'もりの どうぶつたちは\nかなしく なりました…\n「おはなが ないと さみしいよ…」',emoji:'😢🐰🐹'},
+      {text:'でも、うさぎの ミミちゃんが\nすてきな ことを みつけたの！',emoji:'🐰💡'},
+      {text:'「たしざんの まほうを つかえば\nおはなを さかせる ことが\nできるんだって！」',emoji:'✨🌸✨'},
+      {text:'さあ、あなたの ちからで\nまほうの フラワーガーデンに\nおはなを いっぱい さかせましょう！',emoji:'🌟🌷🌟'}
+    ];
+    this.showScreen('story-screen');
+    this.renderStoryPage(pages);
+  },
+
+  renderStoryPage(pages) {
+    const page = pages[this.storyPage];
+    const content = document.getElementById('story-content');
+    content.innerHTML = `
+      <div style="font-size:3rem;margin-bottom:15px;animation:popIn .5s">${page.emoji}</div>
+      <div style="font-size:1.1rem;color:#6B4C6E;line-height:2.2;white-space:pre-line;animation:slideUp .5s">${page.text}</div>
+    `;
+    const btn = document.getElementById('story-next-btn');
+    btn.textContent = this.storyPage < pages.length - 1 ? 'つぎへ ➤' : 'ぼうけんスタート！ 🌟';
+    this._storyPages = pages;
+  },
+
+  nextStoryPage() {
+    this.storyPage++;
+    if (this.storyPage >= this._storyPages.length) {
+      this.showMap();
+    } else {
+      this.renderStoryPage(this._storyPages);
+    }
+  },
+
+  showMap() {
+    this.showScreen('map-screen');
+    document.getElementById('map-coins').textContent = this.state.coins;
+    document.getElementById('map-flowers').textContent = this.state.totalCorrect;
+    document.getElementById('map-progress').style.width = Math.min(100, (this.state.totalCorrect / 300) * 100) + '%';
+
+    const container = document.getElementById('map-container');
+    container.innerHTML = '';
+
+    for (let area = 0; area < 10; area++) {
+      const char = CHARACTERS[area];
+      const areaDiv = document.createElement('div');
+      areaDiv.className = 'map-area';
+      areaDiv.style.animation = `slideUp .5s ${area * 0.05}s both`;
+
+      let charIcon = '';
+      const emojis = ['🐰','🐹','🐱','🐶','🐼','🐿️','🐦','🦊','🐑','🦄'];
+      charIcon = emojis[area];
+
+      let stagesHTML = '';
+      for (let s = 0; s < 3; s++) {
+        const stageNum = area * 3 + s + 1;
+        const cleared = this.state.completedStages[stageNum];
+        const available = stageNum <= this.getNextAvailableStage();
+        let cls = 'locked';
+        if (cleared) cls = 'cleared';
+        else if (available) cls = 'available';
+
+        const stars = cleared ? '⭐'.repeat(cleared.stars) + '☆'.repeat(3 - cleared.stars) : '';
+        stagesHTML += `
+          <div class="stage-dot ${cls}" onclick="Game.selectStage(${stageNum})" data-stage="${stageNum}">
+            ${stageNum}
+            ${stars ? `<div class="stars">${stars}</div>` : ''}
+          </div>`;
+      }
+
+      areaDiv.innerHTML = `
+        <div class="map-area-title">${charIcon} ${char.area}</div>
+        <div class="map-stages">${stagesHTML}</div>
+      `;
+      container.appendChild(areaDiv);
+    }
+  },
+
+  getNextAvailableStage() {
+    for (let i = 1; i <= 30; i++) {
+      if (!this.state.completedStages[i]) return i;
+    }
+    return 30;
+  },
+
+  selectStage(num) {
+    const cleared = this.state.completedStages[num];
+    const available = num <= this.getNextAvailableStage();
+    if (!available && !cleared) return;
+    this.state.currentStage = num;
+    this.showStageIntro(num);
+  },
+
+  showStageIntro(stageNum) {
+    const char = this.getCharacter(stageNum);
+    const charIdx = this.getCharacterIndex(stageNum);
+    this.showScreen('stage-intro-screen');
+
+    document.getElementById('stage-area-name').textContent = char.area;
+    document.getElementById('stage-title').textContent = `ステージ ${stageNum}`;
+    document.getElementById('stage-character').innerHTML = createCharacterSVG(charIdx);
+    document.getElementById('stage-dialogue').textContent = stageNum === 1 ? char.greet : char.encourage;
+  },
+
+  startQuiz() {
+    const stageNum = this.state.currentStage;
+    const startIdx = (stageNum - 1) * 10;
+    this.currentQuestions = this.questions.slice(startIdx, startIdx + 10);
+    if (this.currentQuestions.length < 10) {
+      this.generateAllQuestions();
+      this.currentQuestions = this.questions.slice(startIdx, startIdx + 10);
+    }
+    this.currentQIndex = 0;
+    this.stageCorrect = 0;
+    this.streak = 0;
+    this.answering = false;
+
+    this.showScreen('quiz-screen');
+    document.getElementById('quiz-coins').textContent = this.state.coins;
+    this.showQuestion();
+  },
+
+  showQuestion() {
+    if (this.currentQIndex >= 10) {
+      this.showStageClear();
+      return;
+    }
+
+    this.answering = false;
+    const q = this.currentQuestions[this.currentQIndex];
+    const correct = q[0] + q[1];
+    const char = this.getCharacter(this.state.currentStage);
+    const charIdx = this.getCharacterIndex(this.state.currentStage);
+
+    document.getElementById('quiz-stage-info').textContent = `ステージ ${this.state.currentStage}`;
+    document.getElementById('quiz-counter').textContent = `${this.currentQIndex + 1} / 10`;
+    document.getElementById('quiz-progress').style.width = (this.currentQIndex / 10) * 100 + '%';
+    document.getElementById('quiz-character').innerHTML = createCharacterSVG(charIdx);
+    document.getElementById('quiz-character-msg').textContent = '';
+    document.getElementById('quiz-question').textContent = `${q[0]} + ${q[1]} = ?`;
+
+    if (this.streak >= 3) {
+      document.getElementById('quiz-streak').textContent = `🔥 ${this.streak}れんぞく！`;
+    } else {
+      document.getElementById('quiz-streak').textContent = '';
+    }
+
+    // Generate answer choices
+    const choices = new Set([correct]);
+    while (choices.size < 4) {
+      let wrong;
+      const r = Math.random();
+      if (r < 0.5) {
+        wrong = correct + (Math.random() < 0.5 ? 1 : -1) * (Math.floor(Math.random() * 3) + 1);
+      } else {
+        wrong = Math.floor(Math.random() * 20) + 1;
+      }
+      if (wrong > 0 && wrong <= 20 && wrong !== correct) choices.add(wrong);
+    }
+
+    const shuffled = [...choices].sort(() => Math.random() - 0.5);
+    const grid = document.getElementById('quiz-answers');
+    grid.innerHTML = '';
+    shuffled.forEach(ans => {
+      const btn = document.createElement('button');
+      btn.className = 'btn btn-answer';
+      btn.textContent = ans;
+      btn.onclick = () => this.checkAnswer(ans, correct, btn);
+      grid.appendChild(btn);
+    });
+  },
+
+  checkAnswer(selected, correct, btn) {
+    if (this.answering) return;
+    this.answering = true;
+    const char = this.getCharacter(this.state.currentStage);
+    const buttons = document.querySelectorAll('.btn-answer');
+
+    this.state.totalAnswered++;
+
+    if (selected === correct) {
+      btn.classList.add('correct');
+      this.stageCorrect++;
+      this.streak++;
+      this.state.totalCorrect++;
+      this.state.coins += this.streak >= 5 ? 3 : this.streak >= 3 ? 2 : 1;
+      if (this.streak > this.state.bestStreak) this.state.bestStreak = this.streak;
+
+      playSound('correct');
+      const msg = char.correct[Math.floor(Math.random() * char.correct.length)];
+      document.getElementById('quiz-character-msg').textContent = msg;
+      document.getElementById('quiz-coins').textContent = this.state.coins;
+
+      this.spawnEffects(btn, 'correct');
+
+      if (this.streak === 3) this.showCombo('すごい！ 3れんぞく！✨', '#FF69B4');
+      else if (this.streak === 5) { this.showCombo('すばらしい！ 5れんぞく！🌟', '#BA55D3'); playSound('combo'); }
+      else if (this.streak === 7) { this.showCombo('てんさい！ 7れんぞく！💫', '#FFD700'); playSound('combo'); }
+      else if (this.streak === 10) { this.showCombo('パーフェクト！ 10れんぞく！🏆', '#FF1493'); playSound('combo'); }
+
+      this.state.gardenFlowers.push({stage: this.state.currentStage, time: Date.now()});
+    } else {
+      btn.classList.add('wrong');
+      this.streak = 0;
+      playSound('wrong');
+      buttons.forEach(b => {
+        if (parseInt(b.textContent) === correct) b.classList.add('show-correct');
+      });
+      const msg = char.wrong[Math.floor(Math.random() * char.wrong.length)];
+      document.getElementById('quiz-character-msg').textContent = msg;
+    }
+
+    if (this.streak >= 3) {
+      document.getElementById('quiz-streak').textContent = `🔥 ${this.streak}れんぞく！`;
+    } else {
+      document.getElementById('quiz-streak').textContent = '';
+    }
+
+    this.saveState();
+
+    setTimeout(() => {
+      this.currentQIndex++;
+      this.showQuestion();
+    }, selected === correct ? 1000 : 1800);
+  },
+
+  spawnEffects(btn, type) {
+    const rect = btn.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+
+    for (let i = 0; i < 3; i++) {
+      const coin = document.createElement('div');
+      coin.className = 'flying-coin';
+      coin.textContent = '⭐';
+      coin.style.left = cx + 'px';
+      coin.style.top = cy + 'px';
+      coin.style.setProperty('--tx', (Math.random() * 100 - 50) + 'px');
+      coin.style.setProperty('--ty', '-120px');
+      coin.style.animationDelay = i * 0.1 + 's';
+      document.body.appendChild(coin);
+      setTimeout(() => coin.remove(), 1000);
+    }
+
+    const hearts = ['💕','✨','🌸','⭐','💖'];
+    for (let i = 0; i < 4; i++) {
+      const h = document.createElement('div');
+      h.className = 'flying-heart';
+      h.textContent = hearts[Math.floor(Math.random() * hearts.length)];
+      h.style.left = (cx + Math.random() * 60 - 30) + 'px';
+      h.style.top = cy + 'px';
+      h.style.animationDelay = i * 0.12 + 's';
+      document.body.appendChild(h);
+      setTimeout(() => h.remove(), 1200);
+    }
+  },
+
+  showCombo(text, color) {
+    const div = document.createElement('div');
+    div.className = 'combo-text';
+    div.textContent = text;
+    div.style.color = color;
+    document.body.appendChild(div);
+    setTimeout(() => div.remove(), 1200);
+  },
+
+  showStageClear() {
+    const stageNum = this.state.currentStage;
+    const char = this.getCharacter(stageNum);
+    const charIdx = this.getCharacterIndex(stageNum);
+    const stars = this.stageCorrect >= 10 ? 3 : this.stageCorrect >= 7 ? 2 : 1;
+
+    this.state.completedStages[stageNum] = { stars, correct: this.stageCorrect, total: 10 };
+
+    const bonusCoins = stars * 5;
+    this.state.coins += bonusCoins;
+    this.saveState();
+
+    playSound('clear');
+    this.showScreen('stage-clear-screen');
+
+    document.getElementById('clear-character').innerHTML = createCharacterSVG(charIdx);
+    document.getElementById('clear-stars').textContent = '⭐'.repeat(stars) + '☆'.repeat(3 - stars);
+    document.getElementById('clear-score').textContent = `${this.stageCorrect} / 10 せいかい`;
+    document.getElementById('clear-coins-earned').textContent = `+${bonusCoins} ⭐ ボーナス！`;
+    document.getElementById('clear-message').textContent = char.clear;
+
+    // Check achievements
+    let achieveHTML = '';
+    const totalCleared = Object.keys(this.state.completedStages).length;
+    if (totalCleared === 1 && !this.state.achievements.includes('first')) {
+      this.state.achievements.push('first');
+      achieveHTML += '<div class="achievement-badge">🏅 はじめてのおはな！</div> ';
+    }
+    if (totalCleared === 15 && !this.state.achievements.includes('half')) {
+      this.state.achievements.push('half');
+      achieveHTML += '<div class="achievement-badge">🎖️ はんぶんクリア！</div> ';
+    }
+    if (this.stageCorrect === 10 && !this.state.achievements.includes('perfect')) {
+      this.state.achievements.push('perfect');
+      achieveHTML += '<div class="achievement-badge">👑 パーフェクト！</div> ';
+    }
+    if (stageNum % 3 === 0) {
+      const emojis = ['🐰','🐹','🐱','🐶','🐼','🐿️','🐦','🦊','🐑','🦄'];
+      const ci = this.getCharacterIndex(stageNum);
+      achieveHTML += `<div class="achievement-badge">${emojis[ci]} ${char.name}と おともだち！</div> `;
+    }
+    document.getElementById('clear-achievement').innerHTML = achieveHTML;
+
+    if (stageNum >= 30) {
+      document.getElementById('clear-next-btn').textContent = 'フィナーレへ！ 🌈';
+      document.getElementById('clear-next-btn').onclick = () => this.showFinal();
+    } else {
+      document.getElementById('clear-next-btn').textContent = 'つぎへ ➤';
+      document.getElementById('clear-next-btn').onclick = () => this.nextStage();
+    }
+
+    this.spawnConfetti();
+    this.saveState();
+  },
+
+  spawnConfetti() {
+    const colors = ['#FF69B4','#BA55D3','#87CEEB','#FFD700','#98FB98','#FFB6C1','#DDA0DD'];
+    for (let i = 0; i < 30; i++) {
+      const c = document.createElement('div');
+      c.className = 'confetti-piece';
+      c.style.left = Math.random() * 100 + 'vw';
+      c.style.top = '-10px';
+      c.style.background = colors[Math.floor(Math.random() * colors.length)];
+      c.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+      c.style.width = (6 + Math.random() * 8) + 'px';
+      c.style.height = (6 + Math.random() * 8) + 'px';
+      c.style.animationDelay = Math.random() * 0.5 + 's';
+      c.style.animationDuration = (1.5 + Math.random()) + 's';
+      document.body.appendChild(c);
+      setTimeout(() => c.remove(), 3000);
+    }
+  },
+
+  nextStage() {
+    const next = this.state.currentStage + 1;
+    if (next > 30) {
+      this.showFinal();
+      return;
+    }
+    this.state.currentStage = next;
+    this.saveState();
+    this.showStageIntro(next);
+  },
+
+  showFinal() {
+    this.showScreen('final-screen');
+
+    const charsDiv = document.getElementById('final-characters');
+    charsDiv.innerHTML = '';
+    for (let i = 0; i < 10; i++) {
+      const div = document.createElement('div');
+      div.className = 'character-container';
+      div.style.animation = `popIn .5s ${i * 0.1}s both`;
+      div.innerHTML = createCharacterSVG(i);
+      charsDiv.appendChild(div);
+    }
+
+    const gardenDiv = document.getElementById('final-garden');
+    gardenDiv.innerHTML = '';
+    const flowers = ['🌸','🌷','🌹','🌺','🌻','💐','🌼','🏵️','💮','🌿'];
+    for (let i = 0; i < 30; i++) {
+      const f = document.createElement('div');
+      f.className = 'garden-flower bloomed';
+      f.textContent = flowers[i % flowers.length];
+      f.style.animationDelay = i * 0.05 + 's';
+      gardenDiv.appendChild(f);
+    }
+
+    document.getElementById('final-stats').innerHTML = `
+      ⭐ コイン: ${this.state.coins}<br>
+      🌷 おはな: ${this.state.totalCorrect}<br>
+      🔥 さいこうれんぞく: ${this.state.bestStreak}<br>
+      🏅 バッジ: ${this.state.achievements.length}こ
+    `;
+
+    this.spawnConfetti();
+    setTimeout(() => this.spawnConfetti(), 1000);
+    setTimeout(() => this.spawnConfetti(), 2000);
+  },
+
+  goToMap() {
+    this.showMap();
+  }
+};
+
+document.addEventListener('DOMContentLoaded', () => Game.init());
+</script>
+</body>
+</html>
