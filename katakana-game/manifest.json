@@ -1,0 +1,18 @@
+{
+  "name": "まほうの にじいろタウン",
+  "short_name": "にじいろタウン",
+  "description": "カタカナを おぼえて にじいろタウンを つくろう！",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#F0F5FF",
+  "theme_color": "#A0C4FF",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='100' fill='%23A0C4FF'/><text x='256' y='350' font-size='300' text-anchor='middle'>🌈</text></svg>",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
