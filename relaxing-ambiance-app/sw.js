@@ -1,4 +1,4 @@
-const CACHE_NAME = 'chill-night-v1';
+const CACHE_NAME = 'chill-night-v2';
 const ASSETS = [
     './',
     './index.html',
@@ -6,7 +6,11 @@ const ASSETS = [
     './app.js',
     './audio-engine.js',
     './visuals.js',
-    './manifest.json'
+    './manifest.json',
+    './sounds/campfire.mp3',
+    './sounds/ocean.mp3',
+    './sounds/forest.mp3',
+    './sounds/rain.mp3'
 ];
 
 self.addEventListener('install', e => {

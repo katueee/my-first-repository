@@ -31,6 +31,8 @@ function enterApp() {
     document.getElementById('main').classList.add('active');
     visualEngine.setScene(currentScene);
     visualEngine.start();
+    // Preload all MP3 nature sounds for instant scene switching
+    audioEngine.preloadAll();
 }
 
 // ===== Scene Switching =====

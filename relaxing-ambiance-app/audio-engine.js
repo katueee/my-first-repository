@@ -1,35 +1,60 @@
 /**
- * AudioEngine - Web Audio API based ambient sound generator
- * Generates procedural ambient sounds without external audio files
+ * AudioEngine - Hybrid audio: high-quality MP3 nature sounds + procedural layers
+ * MP3 files provide the main ambient bed, procedural audio adds live detail
  */
 class AudioEngine {
     constructor() {
         this.ctx = null;
         this.masterGain = null;
-        this.mainGain = null;
-        this.bgmGain = null;
+        this.mainGain = null;       // MP3 natural sounds
+        this.layerGain = null;      // Procedural accent layers
+        this.bgmGain = null;        // BGM drone
         this.nodes = [];
+        this.mp3Source = null;
+        this.mp3Buffer = {};        // Cached decoded buffers
         this.isPlaying = false;
         this.currentScene = null;
         this.fadeInterval = null;
+
+        this.MP3_FILES = {
+            campfire: 'sounds/campfire.mp3',
+            ocean:    'sounds/ocean.mp3',
+            forest:   'sounds/forest.mp3',
+            rain:     'sounds/rain.mp3',
+        };
     }
 
     init() {
         if (this.ctx) return;
         this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+
         this.masterGain = this.ctx.createGain();
         this.masterGain.connect(this.ctx.destination);
 
+        // Main channel: MP3 nature sounds (default 70%)
         this.mainGain = this.ctx.createGain();
         this.mainGain.gain.value = 0.7;
         this.mainGain.connect(this.masterGain);
 
+        // Procedural accent layer (default 25%)
+        this.layerGain = this.ctx.createGain();
+        this.layerGain.gain.value = 0.25;
+        this.layerGain.connect(this.masterGain);
+
+        // BGM drone (default 30%)
         this.bgmGain = this.ctx.createGain();
         this.bgmGain.gain.value = 0.3;
         this.bgmGain.connect(this.masterGain);
     }
 
     cleanup() {
+        // Stop MP3
+        if (this.mp3Source) {
+            try { this.mp3Source.stop(); } catch(e) {}
+            try { this.mp3Source.disconnect(); } catch(e) {}
+            this.mp3Source = null;
+        }
+        // Stop procedural nodes
         this.nodes.forEach(n => {
             try { n.stop(); } catch(e) {}
             try { n.disconnect(); } catch(e) {}
@@ -37,19 +62,25 @@ class AudioEngine {
         this.nodes = [];
     }
 
-    play(scene) {
+    async play(scene) {
         this.init();
         if (this.ctx.state === 'suspended') this.ctx.resume();
         this.cleanup();
         this.currentScene = scene;
         this.isPlaying = true;
 
+        // 1) Start MP3 nature sound (main bed)
+        await this.playMP3(scene);
+
+        // 2) Procedural accent layers on top
         switch(scene) {
-            case 'campfire': this.playCampfire(); break;
-            case 'ocean': this.playOcean(); break;
-            case 'forest': this.playForest(); break;
-            case 'rain': this.playRain(); break;
+            case 'campfire': this.layerCampfire(); break;
+            case 'ocean':    this.layerOcean(); break;
+            case 'forest':   this.layerForest(); break;
+            case 'rain':     this.layerRain(); break;
         }
+
+        // 3) BGM drone
         this.playBgmDrone(scene);
     }
 
@@ -65,8 +96,11 @@ class AudioEngine {
     }
 
     setMainVolume(v) {
+        // Controls both MP3 and procedural layers proportionally
         if (this.mainGain) this.mainGain.gain.setTargetAtTime(v, this.ctx.currentTime, 0.1);
+        if (this.layerGain) this.layerGain.gain.setTargetAtTime(v * 0.35, this.ctx.currentTime, 0.1);
     }
+
     setBgmVolume(v) {
         if (this.bgmGain) this.bgmGain.gain.setTargetAtTime(v, this.ctx.currentTime, 0.1);
     }
@@ -90,36 +124,84 @@ class AudioEngine {
         }, interval);
     }
 
-    // ===== Campfire =====
-    playCampfire() {
-        // Brown noise base (fire roar)
-        this.createFilteredNoise('brown', 200, 'lowpass', 8, this.mainGain, 0.5);
-        // Mid crackle layer
-        this.createFilteredNoise('white', 3000, 'bandpass', 2, this.mainGain, 0.08);
-        // High crackle
-        this.createFilteredNoise('white', 6000, 'bandpass', 4, this.mainGain, 0.03);
-        // Modulate crackling
-        this.createCrackleModulation();
+    // ===== MP3 Playback =====
+    async playMP3(scene) {
+        const url = this.MP3_FILES[scene];
+        if (!url) return;
+
+        try {
+            // Use cached buffer if available
+            if (!this.mp3Buffer[scene]) {
+                const response = await fetch(url);
+                const arrayBuffer = await response.arrayBuffer();
+                this.mp3Buffer[scene] = await this.ctx.decodeAudioData(arrayBuffer);
+            }
+
+            const source = this.ctx.createBufferSource();
+            source.buffer = this.mp3Buffer[scene];
+            source.loop = true;
+
+            // Crossfade-friendly looping: apply a gentle fade envelope
+            const fadeGain = this.ctx.createGain();
+            fadeGain.gain.setValueAtTime(0, this.ctx.currentTime);
+            fadeGain.gain.linearRampToValueAtTime(1, this.ctx.currentTime + 1.5);
+
+            source.connect(fadeGain);
+            fadeGain.connect(this.mainGain);
+            source.start();
+
+            this.mp3Source = source;
+        } catch(e) {
+            console.warn('MP3 load failed, falling back to procedural audio:', e);
+            // Fallback: boost procedural layer volume
+            if (this.layerGain) this.layerGain.gain.value = 0.7;
+            this.playProceduralFallback(scene);
+        }
     }
 
-    createCrackleModulation() {
+    // Fallback: procedural-only if MP3 fails
+    playProceduralFallback(scene) {
+        switch(scene) {
+            case 'campfire':
+                this.createFilteredNoise('brown', 200, 'lowpass', 8, this.layerGain, 0.5);
+                this.createFilteredNoise('white', 3000, 'bandpass', 2, this.layerGain, 0.08);
+                break;
+            case 'ocean':
+                this.createFilteredNoise('brown', 120, 'lowpass', 4, this.layerGain, 0.4);
+                this.createFilteredNoise('pink', 800, 'lowpass', 2, this.layerGain, 0.2);
+                break;
+            case 'forest':
+                this.createFilteredNoise('pink', 600, 'lowpass', 1, this.layerGain, 0.15);
+                break;
+            case 'rain':
+                this.createFilteredNoise('white', 2000, 'lowpass', 1, this.layerGain, 0.3);
+                this.createFilteredNoise('pink', 5000, 'bandpass', 2, this.layerGain, 0.1);
+                break;
+        }
+    }
+
+    // ===== Procedural Accent Layers =====
+    // These add live, non-repetitive detail on top of the MP3 bed
+
+    // --- Campfire: random crackling pops ---
+    layerCampfire() {
+        // Subtle crackle modulation
         const mod = this.ctx.createOscillator();
         const modGain = this.ctx.createGain();
         mod.frequency.value = 0.3;
         mod.type = 'sine';
-        modGain.gain.value = 0.15;
+        modGain.gain.value = 0.08;
         mod.connect(modGain);
-        modGain.connect(this.mainGain.gain);
+        modGain.connect(this.layerGain.gain);
         mod.start();
         this.nodes.push(mod);
 
-        // Random pops
         this.schedulePops();
     }
 
     schedulePops() {
         if (!this.isPlaying || this.currentScene !== 'campfire') return;
-        const delay = 0.5 + Math.random() * 3;
+        const delay = 0.8 + Math.random() * 4;
         setTimeout(() => {
             if (!this.isPlaying || this.currentScene !== 'campfire') return;
             this.createPop();
@@ -142,71 +224,50 @@ class AudioEngine {
         filter.frequency.value = 2000 + Math.random() * 4000;
         filter.Q.value = 1;
         const gain = this.ctx.createGain();
-        gain.gain.value = 0.1 + Math.random() * 0.15;
+        gain.gain.value = 0.06 + Math.random() * 0.08;
         source.connect(filter);
         filter.connect(gain);
-        gain.connect(this.mainGain);
+        gain.connect(this.layerGain);
         source.start();
         this.nodes.push(source);
     }
 
-    // ===== Ocean =====
-    playOcean() {
-        // Deep ocean rumble
-        this.createFilteredNoise('brown', 120, 'lowpass', 4, this.mainGain, 0.4);
-        // Surf wash
-        this.createFilteredNoise('pink', 800, 'lowpass', 2, this.mainGain, 0.2);
-        // Wave cycling modulation
-        this.createWaveModulation();
-    }
-
-    createWaveModulation() {
-        // Slow wave cycle
+    // --- Ocean: wave cycle modulation ---
+    layerOcean() {
+        // Slow wave cycle adds movement to the MP3 bed
         const lfo = this.ctx.createOscillator();
         const lfoGain = this.ctx.createGain();
-        lfo.frequency.value = 0.08; // ~12 sec wave cycle
+        lfo.frequency.value = 0.08;
         lfo.type = 'sine';
-        lfoGain.gain.value = 0.25;
+        lfoGain.gain.value = 0.12;
         lfo.connect(lfoGain);
         lfoGain.connect(this.mainGain.gain);
         lfo.start();
         this.nodes.push(lfo);
 
-        // Secondary wave
-        const lfo2 = this.ctx.createOscillator();
-        const lfo2Gain = this.ctx.createGain();
-        lfo2.frequency.value = 0.05;
-        lfo2.type = 'sine';
-        lfo2Gain.gain.value = 0.15;
-        lfo2.connect(lfo2Gain);
-        lfo2Gain.connect(this.mainGain.gain);
-        lfo2.start();
-        this.nodes.push(lfo2);
+        // Faint high-frequency foam detail
+        this.createFilteredNoise('white', 6000, 'highpass', 1, this.layerGain, 0.03);
     }
 
-    // ===== Forest =====
-    playForest() {
-        // Wind through leaves
-        this.createFilteredNoise('pink', 600, 'lowpass', 1, this.mainGain, 0.15);
-        // Rustling
-        this.createFilteredNoise('white', 4000, 'bandpass', 3, this.mainGain, 0.04);
-        // Wind modulation
+    // --- Forest: bird chirps ---
+    layerForest() {
+        // Gentle wind modulation
         const lfo = this.ctx.createOscillator();
         const lfoGain = this.ctx.createGain();
-        lfo.frequency.value = 0.15;
+        lfo.frequency.value = 0.12;
         lfo.type = 'sine';
-        lfoGain.gain.value = 0.08;
+        lfoGain.gain.value = 0.05;
         lfo.connect(lfoGain);
         lfoGain.connect(this.mainGain.gain);
         lfo.start();
         this.nodes.push(lfo);
-        // Bird chirps
+
         this.scheduleBirds();
     }
 
     scheduleBirds() {
         if (!this.isPlaying || this.currentScene !== 'forest') return;
-        const delay = 3 + Math.random() * 8;
+        const delay = 4 + Math.random() * 10;
         setTimeout(() => {
             if (!this.isPlaying || this.currentScene !== 'forest') return;
             this.createBirdChirp();
@@ -222,14 +283,21 @@ class AudioEngine {
         osc.frequency.value = baseFreq;
         osc.type = 'sine';
         gain.gain.value = 0;
+
+        // Stereo pan for spatial feel
+        const panner = this.ctx.createStereoPanner();
+        panner.pan.value = (Math.random() - 0.5) * 1.6;
+
         osc.connect(gain);
-        gain.connect(this.mainGain);
+        gain.connect(panner);
+        panner.connect(this.layerGain);
+
         const now = this.ctx.currentTime;
         const chirpCount = 2 + Math.floor(Math.random() * 3);
         for (let i = 0; i < chirpCount; i++) {
             const t = now + i * 0.15;
             gain.gain.setValueAtTime(0, t);
-            gain.gain.linearRampToValueAtTime(0.06, t + 0.03);
+            gain.gain.linearRampToValueAtTime(0.05, t + 0.03);
             gain.gain.linearRampToValueAtTime(0, t + 0.1);
             osc.frequency.setValueAtTime(baseFreq + Math.random() * 500, t);
         }
@@ -238,31 +306,25 @@ class AudioEngine {
         this.nodes.push(osc);
     }
 
-    // ===== Rain =====
-    playRain() {
-        // Heavy rain base
-        this.createFilteredNoise('white', 2000, 'lowpass', 1, this.mainGain, 0.3);
-        // Rain detail
-        this.createFilteredNoise('pink', 5000, 'bandpass', 2, this.mainGain, 0.1);
-        // Low rumble (distant thunder ambience)
-        this.createFilteredNoise('brown', 80, 'lowpass', 4, this.mainGain, 0.15);
-        // Subtle modulation
+    // --- Rain: occasional thunder ---
+    layerRain() {
+        // Subtle intensity modulation
         const lfo = this.ctx.createOscillator();
         const lfoGain = this.ctx.createGain();
-        lfo.frequency.value = 0.1;
+        lfo.frequency.value = 0.07;
         lfo.type = 'sine';
-        lfoGain.gain.value = 0.06;
+        lfoGain.gain.value = 0.04;
         lfo.connect(lfoGain);
         lfoGain.connect(this.mainGain.gain);
         lfo.start();
         this.nodes.push(lfo);
-        // Occasional thunder
+
         this.scheduleThunder();
     }
 
     scheduleThunder() {
         if (!this.isPlaying || this.currentScene !== 'rain') return;
-        const delay = 15 + Math.random() * 30;
+        const delay = 20 + Math.random() * 40;
         setTimeout(() => {
             if (!this.isPlaying || this.currentScene !== 'rain') return;
             this.createThunder();
@@ -274,23 +336,28 @@ class AudioEngine {
         if (!this.ctx) return;
         const duration = 2 + Math.random() * 2;
         const bufferSize = this.ctx.sampleRate * duration;
-        const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
-        const data = buffer.getChannelData(0);
-        for (let i = 0; i < bufferSize; i++) {
-            const t = i / this.ctx.sampleRate;
-            const env = Math.exp(-t * 1.5) * (0.5 + 0.5 * Math.sin(t * 3));
-            data[i] = (Math.random() * 2 - 1) * env;
+        const buffer = this.ctx.createBuffer(2, bufferSize, this.ctx.sampleRate);
+
+        // Stereo thunder
+        for (let ch = 0; ch < 2; ch++) {
+            const data = buffer.getChannelData(ch);
+            for (let i = 0; i < bufferSize; i++) {
+                const t = i / this.ctx.sampleRate;
+                const env = Math.exp(-t * 1.5) * (0.5 + 0.5 * Math.sin(t * 3));
+                data[i] = (Math.random() * 2 - 1) * env;
+            }
         }
+
         const source = this.ctx.createBufferSource();
         source.buffer = buffer;
         const filter = this.ctx.createBiquadFilter();
         filter.type = 'lowpass';
         filter.frequency.value = 150;
         const gain = this.ctx.createGain();
-        gain.gain.value = 0.25;
+        gain.gain.value = 0.2;
         source.connect(filter);
         filter.connect(gain);
-        gain.connect(this.mainGain);
+        gain.connect(this.layerGain);
         source.start();
         this.nodes.push(source);
     }
@@ -298,10 +365,10 @@ class AudioEngine {
     // ===== BGM Drone =====
     playBgmDrone(scene) {
         const notes = {
-            campfire: [110, 165, 220],     // A2 chord
-            ocean: [130.81, 196, 261.63],   // C3 chord
-            forest: [146.83, 220, 293.66],  // D3 chord
-            rain: [123.47, 185.00, 246.94]  // B2 chord
+            campfire: [110, 165, 220],
+            ocean:    [130.81, 196, 261.63],
+            forest:   [146.83, 220, 293.66],
+            rain:     [123.47, 185.00, 246.94]
         };
         const freqs = notes[scene] || notes.campfire;
         freqs.forEach(freq => {
@@ -310,7 +377,6 @@ class AudioEngine {
             osc.frequency.value = freq;
             const gain = this.ctx.createGain();
             gain.gain.value = 0.06;
-            // Slow detuning for warmth
             const lfo = this.ctx.createOscillator();
             const lfoGain = this.ctx.createGain();
             lfo.frequency.value = 0.05 + Math.random() * 0.05;
@@ -372,5 +438,20 @@ class AudioEngine {
         gain.connect(dest);
         source.start();
         this.nodes.push(source);
+    }
+
+    // Preload all MP3 files for instant scene switching
+    async preloadAll() {
+        this.init();
+        const scenes = Object.keys(this.MP3_FILES);
+        await Promise.all(scenes.map(async scene => {
+            try {
+                const response = await fetch(this.MP3_FILES[scene]);
+                const arrayBuffer = await response.arrayBuffer();
+                this.mp3Buffer[scene] = await this.ctx.decodeAudioData(arrayBuffer);
+            } catch(e) {
+                console.warn(`Preload failed for ${scene}:`, e);
+            }
+        }));
     }
 }
