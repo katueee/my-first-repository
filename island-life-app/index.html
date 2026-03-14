@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="のんびり島ぐらし">
+    <meta name="theme-color" content="#87CEEB">
+    <link rel="apple-touch-icon" href="icons/icon-180.png">
+    <link rel="manifest" href="manifest.json">
+    <title>のんびり島ぐらし</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Title Screen -->
+    <div id="title-screen" class="screen active">
+        <div class="title-bg">
+            <canvas id="title-canvas"></canvas>
+            <div class="title-content">
+                <div class="title-leaf">🍃</div>
+                <h1>のんびり島ぐらし</h1>
+                <p class="title-sub">〜 あなただけの小さな島 〜</p>
+                <div class="title-input">
+                    <label>なまえを入れてね</label>
+                    <input type="text" id="player-name" maxlength="6" placeholder="なまえ" value="プレイヤー">
+                </div>
+                <button id="start-btn" onclick="startGame()">はじめる</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Game Screen -->
+    <div id="game-screen" class="screen">
+        <!-- HUD -->
+        <div class="hud">
+            <div class="hud-left">
+                <div class="hud-clock" id="hud-clock">12:00</div>
+                <div class="hud-date" id="hud-date">3月14日</div>
+            </div>
+            <div class="hud-right">
+                <div class="hud-bells">🔔 <span id="hud-bells">0</span></div>
+                <button class="hud-btn" onclick="openInventory()">🎒</button>
+                <button class="hud-btn" onclick="openMenu()">☰</button>
+            </div>
+        </div>
+
+        <!-- Game Canvas -->
+        <canvas id="game-canvas"></canvas>
+
+        <!-- D-Pad & Action Buttons -->
+        <div class="controls">
+            <div class="dpad">
+                <button class="dpad-btn dpad-up" ontouchstart="startMove('up')" ontouchend="stopMove('up')" onmousedown="startMove('up')" onmouseup="stopMove('up')">▲</button>
+                <button class="dpad-btn dpad-left" ontouchstart="startMove('left')" ontouchend="stopMove('left')" onmousedown="startMove('left')" onmouseup="stopMove('left')">◀</button>
+                <button class="dpad-btn dpad-right" ontouchstart="startMove('right')" ontouchend="stopMove('right')" onmousedown="startMove('right')" onmouseup="stopMove('right')">▶</button>
+                <button class="dpad-btn dpad-down" ontouchstart="startMove('down')" ontouchend="stopMove('down')" onmousedown="startMove('down')" onmouseup="stopMove('down')">▼</button>
+            </div>
+            <div class="action-buttons">
+                <button class="action-btn action-a" onclick="doAction()">A</button>
+                <button class="action-btn action-b" onclick="useTool()">B</button>
+            </div>
+        </div>
+
+        <!-- Tool Selector -->
+        <div class="tool-bar" id="tool-bar">
+            <button class="tool-item active" data-tool="net" onclick="selectTool('net')">🪱</button>
+            <button class="tool-item" data-tool="rod" onclick="selectTool('rod')">🎣</button>
+            <button class="tool-item" data-tool="shovel" onclick="selectTool('shovel')">⛏️</button>
+            <button class="tool-item" data-tool="water" onclick="selectTool('water')">💧</button>
+        </div>
+    </div>
+
+    <!-- Dialog Box -->
+    <div id="dialog" class="dialog hidden">
+        <div class="dialog-box">
+            <div class="dialog-speaker" id="dialog-speaker"></div>
+            <div class="dialog-text" id="dialog-text"></div>
+            <div class="dialog-tap">▼ タップ</div>
+        </div>
+    </div>
+
+    <!-- Inventory Modal -->
+    <div id="inventory-modal" class="modal hidden">
+        <div class="modal-content inventory-content">
+            <h3>🎒 もちもの</h3>
+            <div class="inventory-grid" id="inventory-grid"></div>
+            <button class="modal-close-btn" onclick="closeInventory()">とじる</button>
+        </div>
+    </div>
+
+    <!-- Menu Modal -->
+    <div id="menu-modal" class="modal hidden">
+        <div class="modal-content menu-content">
+            <h3>メニュー</h3>
+            <div class="menu-list">
+                <button class="menu-item" onclick="openEncyclopedia()">📖 いきもの図鑑</button>
+                <button class="menu-item" onclick="showIslandInfo()">🏝️ しまの情報</button>
+                <button class="menu-item" onclick="closeMenu()">もどる</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Encyclopedia Modal -->
+    <div id="encyclopedia-modal" class="modal hidden">
+        <div class="modal-content encyclopedia-content">
+            <h3>📖 いきもの図鑑</h3>
+            <div class="encyclopedia-tabs">
+                <button class="enc-tab active" onclick="showEncTab('bugs')">🐛 むし</button>
+                <button class="enc-tab" onclick="showEncTab('fish')">🐟 さかな</button>
+            </div>
+            <div class="encyclopedia-grid" id="encyclopedia-grid"></div>
+            <button class="modal-close-btn" onclick="closeEncyclopedia()">とじる</button>
+        </div>
+    </div>
+
+    <!-- Island Info Modal -->
+    <div id="island-info-modal" class="modal hidden">
+        <div class="modal-content">
+            <h3>🏝️ しまの情報</h3>
+            <div id="island-info-content"></div>
+            <button class="modal-close-btn" onclick="closeIslandInfo()">とじる</button>
+        </div>
+    </div>
+
+    <!-- Catch Animation Overlay -->
+    <div id="catch-overlay" class="catch-overlay hidden">
+        <div class="catch-content">
+            <div class="catch-emoji" id="catch-emoji"></div>
+            <div class="catch-name" id="catch-name"></div>
+            <div class="catch-desc" id="catch-desc"></div>
+        </div>
+    </div>
+
+    <script src="data.js"></script>
+    <script src="renderer.js"></script>
+    <script src="game.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
