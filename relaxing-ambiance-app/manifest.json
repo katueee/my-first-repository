@@ -1,0 +1,22 @@
+{
+    "name": "Chill Night - 入眠リラクゼーション",
+    "short_name": "Chill Night",
+    "description": "焚き火や海辺の心地よい音と映像で、穏やかな眠りへ導くリラクゼーションアプリ",
+    "start_url": "./index.html",
+    "display": "standalone",
+    "orientation": "portrait",
+    "background_color": "#0a0a1a",
+    "theme_color": "#0a0a1a",
+    "icons": [
+        {
+            "src": "icons/icon-192.png",
+            "sizes": "192x192",
+            "type": "image/png"
+        },
+        {
+            "src": "icons/icon-512.png",
+            "sizes": "512x512",
+            "type": "image/png"
+        }
+    ]
+}
