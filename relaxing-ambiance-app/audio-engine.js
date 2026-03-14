@@ -1,27 +1,47 @@
 /**
  * AudioEngine - Hybrid audio: high-quality MP3 nature sounds + procedural layers
- * MP3 files provide the main ambient bed, procedural audio adds live detail
+ * Uses <audio> elements for MP3 (works with file:// and http://)
+ * Web Audio API for procedural accent layers and BGM drone
  */
 class AudioEngine {
     constructor() {
         this.ctx = null;
         this.masterGain = null;
-        this.mainGain = null;       // MP3 natural sounds
         this.layerGain = null;      // Procedural accent layers
         this.bgmGain = null;        // BGM drone
         this.nodes = [];
-        this.mp3Source = null;
-        this.mp3Buffer = {};        // Cached decoded buffers
         this.isPlaying = false;
         this.currentScene = null;
         this.fadeInterval = null;
 
+        // MP3 via <audio> elements (works with file:// protocol)
+        this.audioElements = {};
+        this.mp3Volume = 0.7;
         this.MP3_FILES = {
             campfire: 'sounds/campfire.mp3',
             ocean:    'sounds/ocean.mp3',
             forest:   'sounds/forest.mp3',
             rain:     'sounds/rain.mp3',
         };
+        this.mp3Loaded = {};
+
+        // Pre-create <audio> elements
+        for (const [scene, src] of Object.entries(this.MP3_FILES)) {
+            const audio = new Audio();
+            audio.loop = true;
+            audio.preload = 'auto';
+            audio.volume = 0;
+            audio.src = src;
+            // Track load status
+            audio.addEventListener('canplaythrough', () => {
+                this.mp3Loaded[scene] = true;
+            }, { once: true });
+            audio.addEventListener('error', () => {
+                console.warn(`MP3 load failed for ${scene}: ${src}`);
+                this.mp3Loaded[scene] = false;
+            }, { once: true });
+            this.audioElements[scene] = audio;
+        }
     }
 
     init() {
@@ -30,11 +50,6 @@ class AudioEngine {
 
         this.masterGain = this.ctx.createGain();
         this.masterGain.connect(this.ctx.destination);
-
-        // Main channel: MP3 nature sounds (default 70%)
-        this.mainGain = this.ctx.createGain();
-        this.mainGain.gain.value = 0.7;
-        this.mainGain.connect(this.masterGain);
 
         // Procedural accent layer (default 25%)
         this.layerGain = this.ctx.createGain();
@@ -48,11 +63,11 @@ class AudioEngine {
     }
 
     cleanup() {
-        // Stop MP3
-        if (this.mp3Source) {
-            try { this.mp3Source.stop(); } catch(e) {}
-            try { this.mp3Source.disconnect(); } catch(e) {}
-            this.mp3Source = null;
+        // Stop all <audio> elements
+        for (const audio of Object.values(this.audioElements)) {
+            audio.pause();
+            audio.currentTime = 0;
+            audio.volume = 0;
         }
         // Stop procedural nodes
         this.nodes.forEach(n => {
@@ -62,15 +77,15 @@ class AudioEngine {
         this.nodes = [];
     }
 
-    async play(scene) {
+    play(scene) {
         this.init();
         if (this.ctx.state === 'suspended') this.ctx.resume();
         this.cleanup();
         this.currentScene = scene;
         this.isPlaying = true;
 
-        // 1) Start MP3 nature sound (main bed)
-        await this.playMP3(scene);
+        // 1) Start MP3 nature sound via <audio> element
+        this.playMP3(scene);
 
         // 2) Procedural accent layers on top
         switch(scene) {
@@ -86,6 +101,10 @@ class AudioEngine {
 
     stop() {
         this.isPlaying = false;
+        // Fade out <audio>
+        for (const audio of Object.values(this.audioElements)) {
+            this._fadeAudioElement(audio, 0, 0.5);
+        }
         if (this.masterGain) {
             this.masterGain.gain.setTargetAtTime(0, this.ctx.currentTime, 0.5);
             setTimeout(() => {
@@ -96,8 +115,13 @@ class AudioEngine {
     }
 
     setMainVolume(v) {
-        // Controls both MP3 and procedural layers proportionally
-        if (this.mainGain) this.mainGain.gain.setTargetAtTime(v, this.ctx.currentTime, 0.1);
+        // MP3 <audio> element volume
+        this.mp3Volume = v;
+        const audio = this.audioElements[this.currentScene];
+        if (audio && !audio.paused) {
+            audio.volume = Math.min(1, v);
+        }
+        // Procedural layers
         if (this.layerGain) this.layerGain.gain.setTargetAtTime(v * 0.35, this.ctx.currentTime, 0.1);
     }
 
@@ -111,11 +135,17 @@ class AudioEngine {
         const interval = (duration * 1000) / steps;
         let step = 0;
         const startVol = this.masterGain.gain.value;
+        const startMp3Vol = this.mp3Volume;
         clearInterval(this.fadeInterval);
         this.fadeInterval = setInterval(() => {
             step++;
-            const vol = startVol * (1 - step / steps);
-            this.masterGain.gain.value = Math.max(0, vol);
+            const t = 1 - step / steps;
+            // Fade Web Audio
+            this.masterGain.gain.value = Math.max(0, startVol * t);
+            // Fade MP3 <audio> elements
+            for (const audio of Object.values(this.audioElements)) {
+                if (!audio.paused) audio.volume = Math.max(0, startMp3Vol * t);
+            }
             if (step >= steps) {
                 clearInterval(this.fadeInterval);
                 this.stop();
@@ -124,39 +154,43 @@ class AudioEngine {
         }, interval);
     }
 
-    // ===== MP3 Playback =====
-    async playMP3(scene) {
-        const url = this.MP3_FILES[scene];
-        if (!url) return;
+    // ===== MP3 Playback via <audio> element =====
+    playMP3(scene) {
+        const audio = this.audioElements[scene];
+        if (!audio) return;
 
-        try {
-            // Use cached buffer if available
-            if (!this.mp3Buffer[scene]) {
-                const response = await fetch(url);
-                const arrayBuffer = await response.arrayBuffer();
-                this.mp3Buffer[scene] = await this.ctx.decodeAudioData(arrayBuffer);
-            }
-
-            const source = this.ctx.createBufferSource();
-            source.buffer = this.mp3Buffer[scene];
-            source.loop = true;
-
-            // Crossfade-friendly looping: apply a gentle fade envelope
-            const fadeGain = this.ctx.createGain();
-            fadeGain.gain.setValueAtTime(0, this.ctx.currentTime);
-            fadeGain.gain.linearRampToValueAtTime(1, this.ctx.currentTime + 1.5);
-
-            source.connect(fadeGain);
-            fadeGain.connect(this.mainGain);
-            source.start();
-
-            this.mp3Source = source;
-        } catch(e) {
-            console.warn('MP3 load failed, falling back to procedural audio:', e);
-            // Fallback: boost procedural layer volume
-            if (this.layerGain) this.layerGain.gain.value = 0.7;
-            this.playProceduralFallback(scene);
+        // Fade in from 0
+        audio.volume = 0;
+        audio.currentTime = 0;
+        const playPromise = audio.play();
+        if (playPromise) {
+            playPromise.then(() => {
+                this._fadeAudioElement(audio, this.mp3Volume, 1.5);
+            }).catch(e => {
+                console.warn('MP3 play failed, using procedural fallback:', e);
+                if (this.layerGain) this.layerGain.gain.value = 0.7;
+                this.playProceduralFallback(scene);
+            });
         }
+    }
+
+    // Smooth volume fade for <audio> element
+    _fadeAudioElement(audio, targetVol, durationSec) {
+        const steps = Math.max(1, Math.floor(durationSec * 30));
+        const interval = (durationSec * 1000) / steps;
+        const startVol = audio.volume;
+        let step = 0;
+        const timer = setInterval(() => {
+            step++;
+            audio.volume = Math.max(0, Math.min(1, startVol + (targetVol - startVol) * (step / steps)));
+            if (step >= steps) {
+                clearInterval(timer);
+                if (targetVol === 0) {
+                    audio.pause();
+                    audio.currentTime = 0;
+                }
+            }
+        }, interval);
     }
 
     // Fallback: procedural-only if MP3 fails
@@ -165,6 +199,7 @@ class AudioEngine {
             case 'campfire':
                 this.createFilteredNoise('brown', 200, 'lowpass', 8, this.layerGain, 0.5);
                 this.createFilteredNoise('white', 3000, 'bandpass', 2, this.layerGain, 0.08);
+                this.createFilteredNoise('white', 6000, 'bandpass', 4, this.layerGain, 0.03);
                 break;
             case 'ocean':
                 this.createFilteredNoise('brown', 120, 'lowpass', 4, this.layerGain, 0.4);
@@ -172,10 +207,12 @@ class AudioEngine {
                 break;
             case 'forest':
                 this.createFilteredNoise('pink', 600, 'lowpass', 1, this.layerGain, 0.15);
+                this.createFilteredNoise('white', 4000, 'bandpass', 3, this.layerGain, 0.04);
                 break;
             case 'rain':
                 this.createFilteredNoise('white', 2000, 'lowpass', 1, this.layerGain, 0.3);
                 this.createFilteredNoise('pink', 5000, 'bandpass', 2, this.layerGain, 0.1);
+                this.createFilteredNoise('brown', 80, 'lowpass', 4, this.layerGain, 0.15);
                 break;
         }
     }
@@ -441,17 +478,9 @@ class AudioEngine {
     }
 
     // Preload all MP3 files for instant scene switching
-    async preloadAll() {
-        this.init();
-        const scenes = Object.keys(this.MP3_FILES);
-        await Promise.all(scenes.map(async scene => {
-            try {
-                const response = await fetch(this.MP3_FILES[scene]);
-                const arrayBuffer = await response.arrayBuffer();
-                this.mp3Buffer[scene] = await this.ctx.decodeAudioData(arrayBuffer);
-            } catch(e) {
-                console.warn(`Preload failed for ${scene}:`, e);
-            }
-        }));
+    preloadAll() {
+        for (const audio of Object.values(this.audioElements)) {
+            audio.load();
+        }
     }
 }
