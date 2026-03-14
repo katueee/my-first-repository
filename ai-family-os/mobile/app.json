@@ -1,0 +1,26 @@
+{
+  "expo": {
+    "name": "AIファミリーOS",
+    "slug": "ai-family-os",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "backgroundColor": "#4A90D9"
+    },
+    "assetBundlePatterns": ["**/*"],
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.familyos.app"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#4A90D9"
+      },
+      "package": "com.familyos.app"
+    },
+    "scheme": "familyos",
+    "plugins": ["expo-router"]
+  }
+}

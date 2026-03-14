@@ -1,0 +1,266 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  passwordHash String   @map("password_hash")
+  displayName  String   @map("display_name")
+  avatarUrl    String?  @map("avatar_url")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  familyMembers FamilyMember[]
+  notifications Notification[]
+  chatSessions  ChatSession[]
+
+  @@map("users")
+}
+
+model Family {
+  id         String   @id @default(uuid())
+  name       String
+  inviteCode String   @unique @map("invite_code")
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  members       FamilyMember[]
+  events        CalendarEvent[]
+  tasks         Task[]
+  newsletters   Newsletter[]
+  mealPlans     MealPlan[]
+  shoppingLists ShoppingList[]
+  notifications Notification[]
+  chatSessions  ChatSession[]
+
+  @@map("families")
+}
+
+model FamilyMember {
+  id         String   @id @default(uuid())
+  familyId   String   @map("family_id")
+  userId     String?  @map("user_id")
+  name       String
+  role       String   // PARENT, CHILD
+  birthDate  DateTime? @map("birth_date") @db.Date
+  schoolType String?  @map("school_type") // NURSERY, KINDERGARTEN, ELEMENTARY, NONE
+  schoolName String?  @map("school_name")
+  grade      String?
+  color      String
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  family Family @relation(fields: [familyId], references: [id], onDelete: Cascade)
+  user   User?  @relation(fields: [userId], references: [id])
+
+  relatedEvents      CalendarEvent[] @relation("EventMember")
+  relatedNewsletters Newsletter[]    @relation("NewsletterMember")
+  assignedTasks      Task[]          @relation("TaskAssignee")
+
+  @@index([familyId])
+  @@map("family_members")
+}
+
+model CalendarEvent {
+  id                 String   @id @default(uuid())
+  familyId           String   @map("family_id")
+  title              String
+  description        String?
+  startDate          DateTime @map("start_date")
+  endDate            DateTime? @map("end_date")
+  isAllDay           Boolean  @default(false) @map("is_all_day")
+  category           String   // SCHOOL_EVENT, FAMILY, MEDICAL, DEADLINE, PICKUP, OTHER
+  relatedMemberId    String?  @map("related_member_id")
+  sourceNewsletterId String?  @map("source_newsletter_id")
+  items              Json?    // string[]
+  recurrence         Json?
+  createdBy          String   @map("created_by")
+  createdAt          DateTime @default(now()) @map("created_at")
+  updatedAt          DateTime @updatedAt @map("updated_at")
+
+  family        Family        @relation(fields: [familyId], references: [id], onDelete: Cascade)
+  relatedMember FamilyMember? @relation("EventMember", fields: [relatedMemberId], references: [id])
+
+  extractions NewsletterExtraction[]
+
+  @@index([familyId, startDate])
+  @@map("calendar_events")
+}
+
+model Task {
+  id          String   @id @default(uuid())
+  familyId    String   @map("family_id")
+  title       String
+  description String?
+  status      String   @default("TODO") // TODO, IN_PROGRESS, DONE
+  priority    String   @default("MEDIUM") // LOW, MEDIUM, HIGH, URGENT
+  dueDate     DateTime? @map("due_date")
+  assigneeId  String?  @map("assignee_id")
+  category    String   // HOUSEWORK, CHILDCARE, SCHOOL, SHOPPING, ADMIN, OTHER
+  isRecurring Boolean  @default(false) @map("is_recurring")
+  recurrence  Json?
+  createdBy   String   @map("created_by")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  family   Family        @relation(fields: [familyId], references: [id], onDelete: Cascade)
+  assignee FamilyMember? @relation("TaskAssignee", fields: [assigneeId], references: [id])
+
+  @@index([familyId, status])
+  @@map("tasks")
+}
+
+model Newsletter {
+  id              String   @id @default(uuid())
+  familyId        String   @map("family_id")
+  title           String?
+  imageUrl        String   @map("image_url")
+  thumbnailUrl    String?  @map("thumbnail_url")
+  relatedMemberId String?  @map("related_member_id")
+  status          String   @default("UPLOADED") // UPLOADED, ANALYZING, ANALYZED, CONFIRMED, FAILED
+  rawText         String?  @map("raw_text")
+  uploadedBy      String   @map("uploaded_by")
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  family        Family        @relation(fields: [familyId], references: [id], onDelete: Cascade)
+  relatedMember FamilyMember? @relation("NewsletterMember", fields: [relatedMemberId], references: [id])
+
+  extractions NewsletterExtraction[]
+
+  @@index([familyId, createdAt(sort: Desc)])
+  @@map("newsletters")
+}
+
+model NewsletterExtraction {
+  id              String   @id @default(uuid())
+  newsletterId    String   @map("newsletter_id")
+  type            String   // EVENT, DEADLINE, ITEM, FEE, OTHER
+  content         Json
+  confidence      Decimal  @db.Decimal(3, 2)
+  isConfirmed     Boolean  @default(false) @map("is_confirmed")
+  calendarEventId String?  @map("calendar_event_id")
+  createdAt       DateTime @default(now()) @map("created_at")
+
+  newsletter    Newsletter     @relation(fields: [newsletterId], references: [id], onDelete: Cascade)
+  calendarEvent CalendarEvent? @relation(fields: [calendarEventId], references: [id])
+
+  @@map("newsletter_extractions")
+}
+
+model MealPlan {
+  id        String   @id @default(uuid())
+  familyId  String   @map("family_id")
+  date      DateTime @db.Date
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  family Family         @relation(fields: [familyId], references: [id], onDelete: Cascade)
+  items  MealPlanItem[]
+
+  shoppingItems ShoppingItem[]
+
+  @@index([familyId, date])
+  @@map("meal_plans")
+}
+
+model MealPlanItem {
+  id          String   @id @default(uuid())
+  mealPlanId  String   @map("meal_plan_id")
+  mealType    String   @map("meal_type") // BREAKFAST, LUNCH, DINNER, SNACK
+  dishName    String   @map("dish_name")
+  recipe      String?
+  ingredients Json     // Ingredient[]
+  servings    Int      @default(4)
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  mealPlan MealPlan @relation(fields: [mealPlanId], references: [id], onDelete: Cascade)
+
+  @@map("meal_plan_items")
+}
+
+model ShoppingList {
+  id        String   @id @default(uuid())
+  familyId  String   @map("family_id")
+  name      String
+  status    String   @default("ACTIVE") // ACTIVE, COMPLETED, ARCHIVED
+  createdBy String   @map("created_by")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  family Family         @relation(fields: [familyId], references: [id], onDelete: Cascade)
+  items  ShoppingItem[]
+
+  @@map("shopping_lists")
+}
+
+model ShoppingItem {
+  id               String   @id @default(uuid())
+  shoppingListId   String   @map("shopping_list_id")
+  name             String
+  quantity         String?
+  category         String?
+  isChecked        Boolean  @default(false) @map("is_checked")
+  sourceMealPlanId String?  @map("source_meal_plan_id")
+  createdAt        DateTime @default(now()) @map("created_at")
+
+  shoppingList   ShoppingList @relation(fields: [shoppingListId], references: [id], onDelete: Cascade)
+  sourceMealPlan MealPlan?    @relation(fields: [sourceMealPlanId], references: [id])
+
+  @@index([shoppingListId, isChecked])
+  @@map("shopping_items")
+}
+
+model Notification {
+  id                String    @id @default(uuid())
+  familyId          String    @map("family_id")
+  userId            String    @map("user_id")
+  title             String
+  body              String
+  type              String    // REMINDER, TASK_ASSIGNED, EVENT_TOMORROW, NEWSLETTER_ANALYZED, SYSTEM
+  relatedEntityId   String?   @map("related_entity_id")
+  relatedEntityType String?   @map("related_entity_type")
+  isRead            Boolean   @default(false) @map("is_read")
+  scheduledAt       DateTime? @map("scheduled_at")
+  sentAt            DateTime? @map("sent_at")
+  createdAt         DateTime  @default(now()) @map("created_at")
+
+  family Family @relation(fields: [familyId], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [userId], references: [id])
+
+  @@index([userId, isRead, createdAt(sort: Desc)])
+  @@map("notifications")
+}
+
+model ChatSession {
+  id        String   @id @default(uuid())
+  familyId  String   @map("family_id")
+  userId    String   @map("user_id")
+  title     String?
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  family   Family        @relation(fields: [familyId], references: [id], onDelete: Cascade)
+  user     User          @relation(fields: [userId], references: [id])
+  messages ChatMessage[]
+
+  @@map("chat_sessions")
+}
+
+model ChatMessage {
+  id        String   @id @default(uuid())
+  sessionId String   @map("session_id")
+  role      String   // USER, ASSISTANT, SYSTEM
+  content   String
+  createdAt DateTime @default(now()) @map("created_at")
+
+  session ChatSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@map("chat_messages")
+}
