@@ -1,0 +1,20 @@
+{
+  "name": "ai-family-os",
+  "version": "0.1.0",
+  "private": true,
+  "description": "AIファミリーOS - 共働き子育て世帯向け家庭運営支援アプリ",
+  "workspaces": [
+    "shared",
+    "backend",
+    "mobile"
+  ],
+  "scripts": {
+    "backend:dev": "npm run dev --workspace=backend",
+    "backend:build": "npm run build --workspace=backend",
+    "shared:build": "npm run build --workspace=shared",
+    "mobile:start": "npm run start --workspace=mobile",
+    "db:migrate": "npm run db:migrate --workspace=backend",
+    "db:seed": "npm run db:seed --workspace=backend",
+    "build": "npm run shared:build && npm run backend:build"
+  }
+}
