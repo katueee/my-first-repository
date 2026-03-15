@@ -1,0 +1,93 @@
+.bg {
+  background: linear-gradient(180deg, #E8F5E9, #FFF8E1);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 52px 16px 4px;
+}
+
+.headerEmoji {
+  font-size: 48px;
+}
+
+.counter {
+  text-align: center;
+  padding: 8px;
+}
+
+.counterText {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--text);
+  background: white;
+  padding: 4px 20px;
+  border-radius: 16px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  padding: 12px 20px 100px;
+  overflow-y: auto;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 16px 8px;
+  border-radius: 24px;
+  box-shadow:
+    0 3px 0 #E0D8C0,
+    0 4px 12px rgba(0, 0, 0, 0.05);
+  animation: cardIn 0.4s ease-out both;
+  min-height: 100px;
+  justify-content: center;
+}
+
+.card:nth-child(2) { animation-delay: 0.05s; }
+.card:nth-child(3) { animation-delay: 0.1s; }
+.card:nth-child(4) { animation-delay: 0.15s; }
+.card:nth-child(5) { animation-delay: 0.2s; }
+.card:nth-child(6) { animation-delay: 0.25s; }
+
+.unlocked {
+  background: white;
+}
+
+.locked {
+  background: rgba(200, 200, 200, 0.2);
+}
+
+.cardEmoji {
+  font-size: 40px;
+}
+
+.cardAnimal {
+  font-size: 20px;
+}
+
+.cardTitle {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text);
+  text-align: center;
+  line-height: 1.3;
+}
+
+.lockIcon {
+  font-size: 32px;
+  opacity: 0.4;
+}
+
+@keyframes cardIn {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
