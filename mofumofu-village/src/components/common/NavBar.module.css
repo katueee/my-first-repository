@@ -1,0 +1,51 @@
+.nav {
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  padding: 8px 4px;
+  padding-bottom: max(8px, env(safe-area-inset-bottom));
+  background: rgba(255, 255, 255, 0.95);
+  border-top: 2px solid #FFE4E1;
+  backdrop-filter: blur(10px);
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+}
+
+.navBtn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 16px;
+  border-radius: 16px;
+  background: transparent;
+  transition: all 0.2s ease;
+  min-width: 64px;
+}
+
+.navBtn:active {
+  transform: scale(0.9);
+}
+
+.active {
+  background: #FFF0F5;
+  box-shadow: 0 2px 8px rgba(255, 182, 193, 0.3);
+}
+
+.emoji {
+  font-size: 28px;
+  line-height: 1;
+}
+
+.label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-light);
+}
+
+.active .label {
+  color: var(--text);
+}

@@ -1,0 +1,32 @@
+.bar {
+  display: flex;
+  gap: 16px;
+  padding: 8px 16px;
+  padding-top: max(8px, env(safe-area-inset-top));
+  position: fixed;
+  top: 0;
+  right: 0;
+  z-index: 100;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(255, 255, 255, 0.9);
+  padding: 6px 12px;
+  border-radius: 20px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.icon {
+  font-size: 20px;
+}
+
+.count {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text);
+  min-width: 20px;
+  text-align: center;
+}

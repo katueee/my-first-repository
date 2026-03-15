@@ -1,0 +1,73 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  animation: fadeIn 0.2s ease-out;
+}
+
+.popup {
+  background: linear-gradient(135deg, #FFF8DC, #FFEFD5);
+  border-radius: 30px;
+  padding: 40px 48px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+  animation: pop 0.4s ease-out;
+  box-shadow: 0 8px 32px rgba(255, 182, 193, 0.4);
+  border: 3px solid #FFD700;
+}
+
+.sparkles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.sparkle {
+  position: absolute;
+  animation: sparkle 0.8s ease-in-out infinite;
+}
+
+.emoji {
+  font-size: 72px;
+  margin-bottom: 16px;
+  animation: bounce 0.6s ease-in-out infinite;
+}
+
+.text {
+  font-size: 24px;
+  font-weight: 700;
+  color: #5D4037;
+  margin-bottom: 8px;
+}
+
+.subtext {
+  font-size: 20px;
+  color: #FF69B4;
+  font-weight: 600;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes pop {
+  0% { transform: scale(0); opacity: 0; }
+  60% { transform: scale(1.15); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes sparkle {
+  0%, 100% { opacity: 0; transform: scale(0) rotate(0deg); }
+  50% { opacity: 1; transform: scale(1) rotate(180deg); }
+}
+
+@keyframes bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
