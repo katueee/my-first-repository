@@ -3,27 +3,32 @@
 /** 動物の種類 */
 export type AnimalType = 'rabbit' | 'bear' | 'cat';
 
+/** 動物ID */
+export type AnimalId = 'mimi' | 'popo' | 'lulu';
+
 /** 動物データ */
 export interface Animal {
-  id: string;
+  id: AnimalId;
   name: string;
   type: AnimalType;
   personality: string;
   likes: string;
   friendshipLevel: number; // 0-100
   emoji: string;
-  color: string; // テーマカラー
+  color: string;
+}
+
+/** 会話の選択肢 */
+export interface DialogueChoice {
+  text: string;
+  response: string;
+  reward?: Reward;
 }
 
 /** 会話データ */
 export interface Dialogue {
-  animalId: string;
   text: string;
-  choices?: {
-    text: string;
-    response: string;
-    reward?: Reward;
-  }[];
+  choices?: DialogueChoice[];
 }
 
 /** 報酬の種類 */
@@ -41,27 +46,31 @@ export interface Furniture {
   id: string;
   name: string;
   emoji: string;
-  width: number;  // グリッド単位
-  height: number; // グリッド単位
   color: string;
 }
 
 /** 配置済み家具 */
 export interface PlacedFurniture {
   furnitureId: string;
-  x: number; // グリッド座標
+  x: number;
   y: number;
 }
 
-/** おてつだいタスク */
-export interface Task {
+/** タスクの種類 */
+export type TaskType = 'water' | 'leaves' | 'snack';
+
+/** おてつだいタスク定義 */
+export interface TaskTemplate {
   id: string;
-  title: string;
-  description: string;
   emoji: string;
-  type: 'water' | 'leaves' | 'snack';
+  type: TaskType;
   reward: Reward;
-  completed: boolean;
+}
+
+/** タスクの表示用ターゲット */
+export interface TaskTargetVisuals {
+  items: string[];
+  doneItems: string[];
 }
 
 /** ゲーム画面 */
@@ -71,7 +80,7 @@ export type Screen = 'title' | 'village' | 'task' | 'taskPlay' | 'inventory' | '
 export interface Player {
   hearts: number;
   stars: number;
-  ownedFurniture: string[]; // furniture IDs
+  ownedFurniture: string[];
   completedTaskIds: string[];
   tutorialDone: boolean;
 }

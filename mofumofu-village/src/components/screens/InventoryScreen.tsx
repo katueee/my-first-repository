@@ -1,38 +1,35 @@
+import { useMemo } from 'react';
 import { useGameStore } from '../../store/gameStore';
-import { furnitureList } from '../../data/furniture';
-import { StatusBar } from '../common/StatusBar';
-import { NavBar } from '../common/NavBar';
+import { getFurnitureById } from '../../data/furniture';
+import { getFriendshipEmoji } from '../../data/constants';
+import { GameLayout } from '../common/GameLayout';
 import styles from './InventoryScreen.module.css';
 
-/** もちもの画面 - アイコン中心、テキスト最小限 */
+/** 所有家具のID→個数マップを生成 */
+function countItems(ids: string[]): Map<string, number> {
+  const counts = new Map<string, number>();
+  ids.forEach((id) => counts.set(id, (counts.get(id) ?? 0) + 1));
+  return counts;
+}
+
+/** もちもの画面 */
 export function InventoryScreen() {
   const player = useGameStore((s) => s.player);
   const animals = useGameStore((s) => s.animals);
 
-  // 所有家具のカウント
-  const furnitureCounts = new Map<string, number>();
-  player.ownedFurniture.forEach((id) => {
-    furnitureCounts.set(id, (furnitureCounts.get(id) ?? 0) + 1);
-  });
-
-  const friendHeart = (level: number) => {
-    if (level >= 80) return '💕💕💕💕';
-    if (level >= 60) return '💖💖💖';
-    if (level >= 40) return '❤️❤️';
-    if (level >= 20) return '❤️';
-    return '🤍';
-  };
+  const furnitureCounts = useMemo(
+    () => countItems(player.ownedFurniture),
+    [player.ownedFurniture]
+  );
 
   return (
-    <div className={styles.container}>
-      <StatusBar />
-
+    <GameLayout className={styles.bg}>
       <div className={styles.header}>
         <span className={styles.headerEmoji}>🎒</span>
       </div>
 
       <div className={styles.content}>
-        {/* ごほうび - 大きなカード */}
+        {/* ごほうび */}
         <div className={styles.rewardRow}>
           <div className={styles.rewardCard}>
             <span className={styles.rewardEmoji}>💖</span>
@@ -44,24 +41,24 @@ export function InventoryScreen() {
           </div>
         </div>
 
-        {/* なかよし - 動物アイコン＋ハートで表示 */}
+        {/* なかよし */}
         <div className={styles.friendSection}>
           {animals.map((animal) => (
             <div key={animal.id} className={styles.friendRow}>
               <span className={styles.friendAnimal}>{animal.emoji}</span>
               <div className={styles.friendHearts}>
-                {friendHeart(animal.friendshipLevel)}
+                {getFriendshipEmoji(animal.friendshipLevel)}
               </div>
             </div>
           ))}
         </div>
 
-        {/* 家具 - 大きなグリッド */}
+        {/* 家具 */}
         {furnitureCounts.size > 0 && (
           <div className={styles.furnitureSection}>
             <div className={styles.furnitureGrid}>
               {Array.from(furnitureCounts.entries()).map(([id, count]) => {
-                const f = furnitureList.find((item) => item.id === id);
+                const f = getFurnitureById(id);
                 if (!f) return null;
                 return (
                   <div key={id} className={styles.furnitureCard}>
@@ -74,8 +71,6 @@ export function InventoryScreen() {
           </div>
         )}
       </div>
-
-      <NavBar />
-    </div>
+    </GameLayout>
   );
 }

@@ -1,28 +1,20 @@
 import { useGameStore } from '../../store/gameStore';
 import { taskTemplates } from '../../data/tasks';
+import { REWARD_EMOJI } from '../../data/constants';
 import { playTap } from '../../utils/sound';
-import { StatusBar } from '../common/StatusBar';
-import { NavBar } from '../common/NavBar';
+import { GameLayout } from '../common/GameLayout';
 import styles from './TaskScreen.module.css';
 
-/** おてつだい選択画面 - 大きなカード、テキスト最小限 */
+/** おてつだい選択画面 */
 export function TaskScreen() {
   const completedTaskIds = useGameStore((s) => s.player.completedTaskIds);
   const setActiveTask = useGameStore((s) => s.setActiveTask);
   const setScreen = useGameStore((s) => s.setScreen);
 
-  const rewardEmoji = (task: typeof taskTemplates[0]) => {
-    if (task.reward.type === 'heart') return '💖';
-    if (task.reward.type === 'star') return '⭐';
-    return '🛋️';
-  };
-
   const allDone = completedTaskIds.length >= taskTemplates.length;
 
   return (
-    <div className={styles.container}>
-      <StatusBar />
-
+    <GameLayout className={styles.bg}>
       <div className={styles.header}>
         <span className={styles.headerEmoji}>✋</span>
       </div>
@@ -49,7 +41,7 @@ export function TaskScreen() {
                 <span className={styles.doneCheck}>✅</span>
               ) : (
                 <div className={styles.rewardHint}>
-                  <span className={styles.rewardIcon}>{rewardEmoji(task)}</span>
+                  <span className={styles.rewardIcon}>{REWARD_EMOJI[task.reward.type]}</span>
                   <span className={styles.goArrow}>▶️</span>
                 </div>
               )}
@@ -58,13 +50,7 @@ export function TaskScreen() {
         })}
       </div>
 
-      {allDone && (
-        <div className={styles.allDone}>
-          🎉✨🎉
-        </div>
-      )}
-
-      <NavBar />
-    </div>
+      {allDone && <div className={styles.allDone}>🎉✨🎉</div>}
+    </GameLayout>
   );
 }

@@ -1,12 +1,11 @@
 import { create } from 'zustand';
-import type { Animal, PlacedFurniture, Player, Screen, SaveData } from '../types';
+import type { Animal, PlacedFurniture, Player, RewardType, Screen, SaveData } from '../types';
 import { initialAnimals } from '../data/animals';
-import { furnitureList } from '../data/furniture';
+import { getFurnitureById } from '../data/furniture';
 
 const SAVE_KEY = 'mofumofu-village-save';
 const SAVE_VERSION = 1;
 
-/** デフォルトプレイヤー */
 const defaultPlayer: Player = {
   hearts: 5,
   stars: 0,
@@ -15,7 +14,6 @@ const defaultPlayer: Player = {
   tutorialDone: false,
 };
 
-/** セーブデータの読み込み */
 function loadSave(): SaveData | null {
   try {
     const raw = localStorage.getItem(SAVE_KEY);
@@ -28,14 +26,22 @@ function loadSave(): SaveData | null {
   }
 }
 
+/** 報酬ポップアップの表示データ */
+interface RewardPopupData {
+  type: RewardType;
+  amount: number;
+  emoji: string;
+}
+
 interface GameState {
+  // 状態
   screen: Screen;
   player: Player;
   animals: Animal[];
   placedFurniture: PlacedFurniture[];
   currentDay: number;
   activeTaskId: string | null;
-  showReward: { type: string; amount: number; emoji: string } | null;
+  showReward: RewardPopupData | null;
 
   // 画面遷移
   setScreen: (screen: Screen) => void;
@@ -59,7 +65,7 @@ interface GameState {
   moveFurniture: (index: number, x: number, y: number) => void;
 
   // 報酬演出
-  showRewardPopup: (type: string, amount: number, emoji: string) => void;
+  showRewardPopup: (type: RewardType, amount: number, emoji: string) => void;
   hideRewardPopup: () => void;
 
   // セーブ
@@ -73,7 +79,7 @@ export const useGameStore = create<GameState>((set, get) => {
   return {
     screen: 'title',
     player: saved?.player ?? defaultPlayer,
-    animals: saved?.animals ?? initialAnimals.map(a => ({ ...a })),
+    animals: saved?.animals ?? initialAnimals.map((a) => ({ ...a })),
     placedFurniture: saved?.placedFurniture ?? [],
     currentDay: saved?.currentDay ?? 1,
     activeTaskId: null,
@@ -92,13 +98,9 @@ export const useGameStore = create<GameState>((set, get) => {
     },
 
     addFurniture: (id) => {
-      const furniture = furnitureList.find(f => f.id === id);
-      if (!furniture) return;
+      if (!getFurnitureById(id)) return;
       set((s) => ({
-        player: {
-          ...s.player,
-          ownedFurniture: [...s.player.ownedFurniture, id],
-        },
+        player: { ...s.player, ownedFurniture: [...s.player.ownedFurniture, id] },
       }));
       get().save();
     },
@@ -123,10 +125,7 @@ export const useGameStore = create<GameState>((set, get) => {
 
     completeTask: (taskId) => {
       set((s) => ({
-        player: {
-          ...s.player,
-          completedTaskIds: [...s.player.completedTaskIds, taskId],
-        },
+        player: { ...s.player, completedTaskIds: [...s.player.completedTaskIds, taskId] },
       }));
       get().save();
     },
@@ -170,7 +169,7 @@ export const useGameStore = create<GameState>((set, get) => {
       try {
         localStorage.setItem(SAVE_KEY, JSON.stringify(saveData));
       } catch {
-        // storage full - silently fail
+        // storage full
       }
     },
 
@@ -179,7 +178,7 @@ export const useGameStore = create<GameState>((set, get) => {
       set({
         screen: 'title',
         player: defaultPlayer,
-        animals: initialAnimals.map(a => ({ ...a })),
+        animals: initialAnimals.map((a) => ({ ...a })),
         placedFurniture: [],
         currentDay: 1,
         activeTaskId: null,

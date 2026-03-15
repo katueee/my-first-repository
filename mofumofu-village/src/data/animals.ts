@@ -1,4 +1,4 @@
-import type { Animal, Dialogue } from '../types';
+import type { Animal, AnimalId, Dialogue } from '../types';
 
 /** 初期どうぶつデータ */
 export const initialAnimals: Animal[] = [
@@ -34,11 +34,10 @@ export const initialAnimals: Animal[] = [
   },
 ];
 
-/** 会話データ */
-export const dialogues: Record<string, Dialogue[]> = {
+/** 会話データ（動物IDでインデックス） */
+export const dialogues: Record<AnimalId, Dialogue[]> = {
   mimi: [
     {
-      animalId: 'mimi',
       text: 'やっほー！きょうも いいてんき だね！🌸',
       choices: [
         { text: 'うん！🌞', response: 'えへへ、うれしいな！', reward: { type: 'heart', amount: 1 } },
@@ -46,7 +45,6 @@ export const dialogues: Record<string, Dialogue[]> = {
       ],
     },
     {
-      animalId: 'mimi',
       text: 'ぴょんぴょん！あそぼ あそぼ！🎵',
       choices: [
         { text: 'いいよ！✨', response: 'わーい！たのしいね！', reward: { type: 'heart', amount: 1 } },
@@ -54,7 +52,6 @@ export const dialogues: Record<string, Dialogue[]> = {
       ],
     },
     {
-      animalId: 'mimi',
       text: 'きれいな おはなを みつけたの！みて みて！🌺',
       choices: [
         { text: 'かわいい！🌸', response: 'でしょー！ミミのたからもの！', reward: { type: 'heart', amount: 2 } },
@@ -64,7 +61,6 @@ export const dialogues: Record<string, Dialogue[]> = {
   ],
   popo: [
     {
-      animalId: 'popo',
       text: 'むにゃ～。おなか すいたな～ 🍯',
       choices: [
         { text: 'おやつあるよ！🍪', response: 'わぁ！ありがとう！もぐもぐ', reward: { type: 'heart', amount: 2 } },
@@ -72,7 +68,6 @@ export const dialogues: Record<string, Dialogue[]> = {
       ],
     },
     {
-      animalId: 'popo',
       text: 'おひるね したいな～ ☁️ ふわぁ',
       choices: [
         { text: 'おやすみ～😴', response: 'すぅ～...むにゃ...ありがと...', reward: { type: 'heart', amount: 1 } },
@@ -80,7 +75,6 @@ export const dialogues: Record<string, Dialogue[]> = {
       ],
     },
     {
-      animalId: 'popo',
       text: 'きょうは はちみつパンを つくったよ！🍞',
       choices: [
         { text: 'おいしそう！😋', response: 'えへへ、とくいりょうり なんだ！', reward: { type: 'heart', amount: 1 } },
@@ -90,7 +84,6 @@ export const dialogues: Record<string, Dialogue[]> = {
   ],
   lulu: [
     {
-      animalId: 'lulu',
       text: 'ふふ、きょうの おようふく かわいいでしょ？👗',
       choices: [
         { text: 'かわいい！💖', response: 'ありがと！おしゃれ だいじ！', reward: { type: 'heart', amount: 2 } },
@@ -98,7 +91,6 @@ export const dialogues: Record<string, Dialogue[]> = {
       ],
     },
     {
-      animalId: 'lulu',
       text: 'おへやを もっと かわいく したいな～ 🏠',
       choices: [
         { text: 'てつだうよ！🔨', response: 'ほんと？いっしょに かざろ！', reward: { type: 'heart', amount: 1 } },
@@ -106,7 +98,6 @@ export const dialogues: Record<string, Dialogue[]> = {
       ],
     },
     {
-      animalId: 'lulu',
       text: 'あたらしい リボン かったの！みて！🎀',
       choices: [
         { text: 'すてき！🌟', response: 'にゃふふ、おきにいり なの！', reward: { type: 'heart', amount: 2 } },

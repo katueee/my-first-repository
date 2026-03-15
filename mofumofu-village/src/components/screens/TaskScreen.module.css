@@ -1,8 +1,4 @@
-.container {
-  width: 100%;
-  height: 100%;
-  display: flex;
-  flex-direction: column;
+.bg {
   background: linear-gradient(180deg, #FFF8DC 0%, #FFEFD5 100%);
 }
 
