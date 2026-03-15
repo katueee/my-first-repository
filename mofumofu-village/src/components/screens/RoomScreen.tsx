@@ -6,10 +6,10 @@ import { StatusBar } from '../common/StatusBar';
 import { NavBar } from '../common/NavBar';
 import styles from './RoomScreen.module.css';
 
-const GRID_COLS = 5;
-const GRID_ROWS = 5;
+const GRID_COLS = 4;
+const GRID_ROWS = 4;
 
-/** おへや画面 - 家具配置（シンプルな1x1グリッド） */
+/** おへや画面 - 大きなグリッド、アイコンボタン、わかりやすい操作 */
 export function RoomScreen() {
   const player = useGameStore((s) => s.player);
   const placedFurniture = useGameStore((s) => s.placedFurniture);
@@ -21,10 +21,8 @@ export function RoomScreen() {
   const [selectedFurnitureId, setSelectedFurnitureId] = useState<string | null>(null);
   const [selectedPlacedIdx, setSelectedPlacedIdx] = useState<number | null>(null);
 
-  // 配置済み家具IDリスト
+  // 未配置の所持家具
   const placedIds = placedFurniture.map((pf) => pf.furnitureId);
-
-  // 未配置の所持家具（カウント集計）
   const unplacedFurniture = (() => {
     const owned = [...player.ownedFurniture];
     for (const pid of placedIds) {
@@ -36,17 +34,15 @@ export function RoomScreen() {
     return Array.from(counts.entries());
   })();
 
-  // セルに家具があるか
   const getFurnitureAt = useCallback((x: number, y: number) => {
-    const idx = placedFurniture.findIndex((pf) => pf.x === x && pf.y === y);
-    return idx;
+    return placedFurniture.findIndex((pf) => pf.x === x && pf.y === y);
   }, [placedFurniture]);
 
   const handleCellClick = (x: number, y: number) => {
     const existingIdx = getFurnitureAt(x, y);
 
     if (mode === 'place' && selectedFurnitureId) {
-      if (existingIdx !== -1) return; // すでに家具がある
+      if (existingIdx !== -1) return;
       playSuccess();
       placeFurnitureAction(selectedFurnitureId, x, y);
       setSelectedFurnitureId(null);
@@ -58,7 +54,6 @@ export function RoomScreen() {
       }
     } else if (mode === 'view') {
       if (selectedPlacedIdx !== null) {
-        // 移動先にタップ
         if (existingIdx !== -1 && existingIdx !== selectedPlacedIdx) return;
         if (existingIdx === selectedPlacedIdx) {
           setSelectedPlacedIdx(null);
@@ -80,10 +75,9 @@ export function RoomScreen() {
 
       <div className={styles.header}>
         <span className={styles.headerEmoji}>🏠</span>
-        <span className={styles.headerText}>おへや</span>
       </div>
 
-      {/* ツールバー */}
+      {/* ツールバー - アイコンのみ、大きなボタン */}
       <div className={styles.toolbar}>
         <button
           className={`${styles.toolBtn} ${mode === 'place' ? styles.toolActive : ''}`}
@@ -94,7 +88,7 @@ export function RoomScreen() {
             setSelectedFurnitureId(null);
           }}
         >
-          ➕ おく
+          ➕
         </button>
         <button
           className={`${styles.toolBtn} ${mode === 'remove' ? styles.toolActive : ''}`}
@@ -104,7 +98,7 @@ export function RoomScreen() {
             setSelectedPlacedIdx(null);
           }}
         >
-          📦 しまう
+          📦
         </button>
       </div>
 
@@ -124,28 +118,20 @@ export function RoomScreen() {
                     setSelectedFurnitureId(id);
                   }}
                 >
-                  <span>{f.emoji}</span>
+                  <span className={styles.paletteEmoji}>{f.emoji}</span>
                   {count > 1 && <span className={styles.paletteCount}>×{count}</span>}
                 </button>
               );
             })
           ) : (
-            <div className={styles.paletteEmpty}>
-              おける かぐがないよ
-            </div>
+            <div className={styles.paletteEmpty}>🚫</div>
           )}
         </div>
       )}
 
-      {/* お部屋グリッド */}
+      {/* お部屋グリッド - 大きなセル */}
       <div className={styles.roomArea}>
-        <div
-          className={styles.grid}
-          style={{
-            gridTemplateColumns: `repeat(${GRID_COLS}, 1fr)`,
-            gridTemplateRows: `repeat(${GRID_ROWS}, 1fr)`,
-          }}
-        >
+        <div className={styles.grid}>
           {Array.from({ length: GRID_ROWS }).map((_, y) =>
             Array.from({ length: GRID_COLS }).map((_, x) => {
               const pfIdx = getFurnitureAt(x, y);
@@ -157,16 +143,16 @@ export function RoomScreen() {
                 <button
                   key={`${x}-${y}`}
                   className={`${styles.cell} ${
-                    mode === 'place' && selectedFurnitureId && isEmpty ? styles.placeable : ''
+                    mode === 'place' && selectedFurnitureId && isEmpty ? styles.cellPlaceable : ''
                   } ${
-                    mode === 'remove' && !isEmpty ? styles.removable : ''
+                    mode === 'remove' && !isEmpty ? styles.cellRemovable : ''
                   } ${
-                    selectedPlacedIdx === pfIdx && pfIdx !== -1 ? styles.selected : ''
+                    selectedPlacedIdx === pfIdx && pfIdx !== -1 ? styles.cellSelected : ''
                   }`}
                   onClick={() => handleCellClick(x, y)}
                 >
                   {furniture && (
-                    <span className={styles.furnitureEmoji}>{furniture.emoji}</span>
+                    <span className={styles.cellEmoji}>{furniture.emoji}</span>
                   )}
                 </button>
               );
@@ -175,16 +161,12 @@ export function RoomScreen() {
         </div>
       </div>
 
+      {/* 操作ヒント */}
       {selectedPlacedIdx !== null && (
-        <div className={styles.moveHint}>
-          タップして いどうしよう！👆
-        </div>
+        <div className={styles.hintBar}>👆</div>
       )}
-
       {mode === 'place' && selectedFurnitureId && (
-        <div className={styles.moveHint}>
-          おきたいところを タップ！✨
-        </div>
+        <div className={styles.hintBar}>👇</div>
       )}
 
       <NavBar />

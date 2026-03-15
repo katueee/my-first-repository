@@ -5,17 +5,19 @@ import { StatusBar } from '../common/StatusBar';
 import { NavBar } from '../common/NavBar';
 import styles from './TaskScreen.module.css';
 
-/** おてつだい選択画面 */
+/** おてつだい選択画面 - 大きなカード、テキスト最小限 */
 export function TaskScreen() {
   const completedTaskIds = useGameStore((s) => s.player.completedTaskIds);
   const setActiveTask = useGameStore((s) => s.setActiveTask);
   const setScreen = useGameStore((s) => s.setScreen);
 
-  const handleSelectTask = (taskId: string) => {
-    playTap();
-    setActiveTask(taskId);
-    setScreen('taskPlay');
+  const rewardEmoji = (task: typeof taskTemplates[0]) => {
+    if (task.reward.type === 'heart') return '💖';
+    if (task.reward.type === 'star') return '⭐';
+    return '🛋️';
   };
+
+  const allDone = completedTaskIds.length >= taskTemplates.length;
 
   return (
     <div className={styles.container}>
@@ -23,37 +25,42 @@ export function TaskScreen() {
 
       <div className={styles.header}>
         <span className={styles.headerEmoji}>✋</span>
-        <span className={styles.headerText}>おてつだい</span>
       </div>
 
       <div className={styles.taskList}>
-        {taskTemplates.map((task) => {
+        {taskTemplates.map((task, i) => {
           const done = completedTaskIds.includes(task.id);
           return (
             <button
               key={task.id}
               className={`${styles.taskCard} ${done ? styles.done : ''}`}
-              onClick={() => !done && handleSelectTask(task.id)}
+              style={{ animationDelay: `${i * 0.12}s` }}
+              onClick={() => {
+                if (!done) {
+                  playTap();
+                  setActiveTask(task.id);
+                  setScreen('taskPlay');
+                }
+              }}
               disabled={done}
             >
               <span className={styles.taskEmoji}>{task.emoji}</span>
-              <div className={styles.taskInfo}>
-                <div className={styles.taskTitle}>{task.title}</div>
-                <div className={styles.taskDesc}>{task.description}</div>
-              </div>
               {done ? (
-                <span className={styles.check}>✅</span>
+                <span className={styles.doneCheck}>✅</span>
               ) : (
-                <span className={styles.arrow}>▶️</span>
+                <div className={styles.rewardHint}>
+                  <span className={styles.rewardIcon}>{rewardEmoji(task)}</span>
+                  <span className={styles.goArrow}>▶️</span>
+                </div>
               )}
             </button>
           );
         })}
       </div>
 
-      {completedTaskIds.length >= taskTemplates.length && (
+      {allDone && (
         <div className={styles.allDone}>
-          <span>🎉</span> ぜんぶ できたよ！すごい！ <span>🎉</span>
+          🎉✨🎉
         </div>
       )}
 

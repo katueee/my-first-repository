@@ -3,7 +3,10 @@ import { useGameStore } from '../../store/gameStore';
 import { playReward } from '../../utils/sound';
 import styles from './RewardPopup.module.css';
 
-/** 報酬獲得ポップアップ - キラキラ演出付き */
+const CONFETTI = ['🌟', '⭐', '✨', '💖', '🎀', '🌸', '🎵', '💫'];
+const CELEBRATION_WORDS = ['すごーい！', 'やったね！', 'できた！', 'さいこう！'];
+
+/** 報酬獲得ポップアップ - 紙吹雪＋キラキラの豪華演出 */
 export function RewardPopup() {
   const reward = useGameStore((s) => s.showReward);
   const hide = useGameStore((s) => s.hideRewardPopup);
@@ -11,31 +14,45 @@ export function RewardPopup() {
   useEffect(() => {
     if (reward) {
       playReward();
-      const timer = setTimeout(hide, 2500);
+      const timer = setTimeout(hide, 3500);
       return () => clearTimeout(timer);
     }
   }, [reward, hide]);
 
   if (!reward) return null;
 
-  const label =
-    reward.type === 'heart' ? 'ハート' :
-    reward.type === 'star' ? 'ほし' : 'かぐ';
+  const word = CELEBRATION_WORDS[Math.floor(Math.random() * CELEBRATION_WORDS.length)];
 
   return (
     <div className={styles.overlay} onClick={hide}>
+      {/* 紙吹雪 */}
+      <div className={styles.confettiLayer}>
+        {Array.from({ length: 16 }).map((_, i) => (
+          <span
+            key={`c-${i}`}
+            className={styles.confetti}
+            style={{
+              left: `${5 + Math.random() * 90}%`,
+              animationDelay: `${i * 0.12}s`,
+              animationDuration: `${1.5 + Math.random() * 1}s`,
+              fontSize: `${24 + Math.random() * 20}px`,
+            }}
+          >
+            {CONFETTI[i % CONFETTI.length]}
+          </span>
+        ))}
+      </div>
+
       <div className={styles.popup}>
-        {/* キラキラ */}
-        <div className={styles.sparkles}>
-          {Array.from({ length: 8 }).map((_, i) => (
+        {/* キラキラ周囲 */}
+        <div className={styles.sparkleRing}>
+          {Array.from({ length: 10 }).map((_, i) => (
             <span
-              key={i}
+              key={`s-${i}`}
               className={styles.sparkle}
               style={{
-                left: `${15 + Math.random() * 70}%`,
-                top: `${10 + Math.random() * 60}%`,
-                animationDelay: `${i * 0.15}s`,
-                fontSize: `${20 + Math.random() * 16}px`,
+                transform: `rotate(${i * 36}deg) translateY(-90px)`,
+                animationDelay: `${i * 0.1}s`,
               }}
             >
               ✨
@@ -44,10 +61,12 @@ export function RewardPopup() {
         </div>
 
         <div className={styles.emoji}>{reward.emoji}</div>
-        <div className={styles.text}>
-          {label} ×{reward.amount} ゲット！
-        </div>
-        <div className={styles.subtext}>すごい！✨</div>
+        <div className={styles.amount}>×{reward.amount}</div>
+        <div className={styles.word}>{word}</div>
+
+        <button className={styles.okBtn} onClick={hide}>
+          👍
+        </button>
       </div>
     </div>
   );

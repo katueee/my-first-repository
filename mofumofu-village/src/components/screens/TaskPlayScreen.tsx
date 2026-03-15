@@ -1,11 +1,27 @@
 import { useState, useCallback } from 'react';
 import { useGameStore } from '../../store/gameStore';
 import { taskTemplates } from '../../data/tasks';
-import { furnitureList } from '../../data/furniture';
 import { playTap, playSuccess } from '../../utils/sound';
 import styles from './TaskPlayScreen.module.css';
 
-/** おてつだい実行画面 - タップで進行、失敗なし */
+const totalTaps = 5;
+
+const taskTargets: Record<string, { items: string[]; doneItems: string[] }> = {
+  water: {
+    items: ['🌷', '🌸', '🌺', '🌻', '🌼'],
+    doneItems: ['💧🌷', '💧🌸', '💧🌺', '💧🌻', '💧🌼'],
+  },
+  leaves: {
+    items: ['🍂', '🍁', '🍂', '🍁', '🍂'],
+    doneItems: ['✨', '✨', '✨', '✨', '✨'],
+  },
+  snack: {
+    items: ['🍪', '🍩', '🧁', '🍰', '🍫'],
+    doneItems: ['🍪✨', '🍩✨', '🧁✨', '🍰✨', '🍫✨'],
+  },
+};
+
+/** おてつだい実行画面 - 大きなターゲット、豪華な達成演出 */
 export function TaskPlayScreen() {
   const activeTaskId = useGameStore((s) => s.activeTaskId);
   const completeTask = useGameStore((s) => s.completeTask);
@@ -18,18 +34,12 @@ export function TaskPlayScreen() {
   const task = taskTemplates.find((t) => t.id === activeTaskId);
   const [progress, setProgress] = useState(0);
   const [completed, setCompleted] = useState(false);
-  const totalTaps = 5; // 5回タップで完了
+  const [lastTapped, setLastTapped] = useState(-1);
 
-  // タスクごとのターゲット表示
-  const taskTargets: Record<string, { emoji: string; doneEmoji: string }> = {
-    water: { emoji: '🌷', doneEmoji: '🌸' },
-    leaves: { emoji: '🍂', doneEmoji: '✨' },
-    snack: { emoji: '🍪', doneEmoji: '🍰' },
-  };
-
-  const handleTap = useCallback(() => {
-    if (completed || !task) return;
+  const handleTap = useCallback((index: number) => {
+    if (completed || !task || index !== progress) return;
     playTap();
+    setLastTapped(index);
     const next = progress + 1;
     setProgress(next);
 
@@ -38,7 +48,6 @@ export function TaskPlayScreen() {
       playSuccess();
       completeTask(task.id);
 
-      // 報酬付与
       const r = task.reward;
       if (r.type === 'heart') addHearts(r.amount);
       if (r.type === 'star') addStars(r.amount);
@@ -47,70 +56,70 @@ export function TaskPlayScreen() {
       setTimeout(() => {
         const emoji = r.type === 'heart' ? '💖' : r.type === 'star' ? '⭐' : '🛋️';
         showRewardPopup(r.type, r.amount, emoji);
-      }, 600);
+      }, 800);
     }
   }, [progress, completed, task, completeTask, addHearts, addStars, addFurniture, showRewardPopup]);
 
   if (!task) {
     return (
       <div className={styles.container}>
-        <div className={styles.error}>タスクがみつかりません</div>
-        <button className={styles.backBtn} onClick={() => setScreen('task')}>もどる</button>
+        <button className={styles.backBtn} onClick={() => setScreen('task')}>🔙</button>
       </div>
     );
   }
 
-  const target = taskTargets[task.type] ?? { emoji: '🎯', doneEmoji: '✅' };
-  const rewardLabel = task.reward.type === 'furniture' && task.reward.furnitureId
-    ? furnitureList.find(f => f.id === task.reward.furnitureId)?.emoji ?? '🎁'
-    : task.reward.type === 'heart' ? '💖' : '⭐';
+  const target = taskTargets[task.type] ?? {
+    items: Array(5).fill('🎯'),
+    doneItems: Array(5).fill('✅'),
+  };
 
   return (
     <div className={styles.container}>
-      <div className={styles.header}>
-        <span className={styles.taskEmoji}>{task.emoji}</span>
-        <span className={styles.taskTitle}>{task.title}</span>
-      </div>
-
-      {/* 進行バー */}
+      {/* 進行バー（大きめ、カラフル） */}
       <div className={styles.progressArea}>
-        <div className={styles.progressBar}>
-          <div
-            className={styles.progressFill}
-            style={{ width: `${(progress / totalTaps) * 100}%` }}
-          />
+        <div className={styles.progressDots}>
+          {Array.from({ length: totalTaps }).map((_, i) => (
+            <span
+              key={i}
+              className={`${styles.progressDot} ${i < progress ? styles.progressDotDone : ''}`}
+            >
+              {i < progress ? '⭐' : '○'}
+            </span>
+          ))}
         </div>
-        <span className={styles.progressText}>
-          {progress}/{totalTaps}
-        </span>
       </div>
 
       {/* タップエリア */}
       {!completed ? (
         <div className={styles.tapArea}>
-          <div className={styles.instruction}>{task.description}</div>
           <div className={styles.targets}>
-            {Array.from({ length: totalTaps }).map((_, i) => (
-              <button
-                key={i}
-                className={`${styles.target} ${i < progress ? styles.targetDone : ''}`}
-                onClick={handleTap}
-                disabled={i < progress}
-                style={{ animationDelay: `${i * 0.1}s` }}
-              >
-                {i < progress ? target.doneEmoji : target.emoji}
-              </button>
-            ))}
+            {Array.from({ length: totalTaps }).map((_, i) => {
+              const isDone = i < progress;
+              const isNext = i === progress;
+              return (
+                <button
+                  key={i}
+                  className={`${styles.target} ${isDone ? styles.targetDone : ''} ${isNext ? styles.targetNext : ''} ${lastTapped === i ? styles.targetPopped : ''}`}
+                  onClick={() => handleTap(i)}
+                  disabled={isDone || !isNext}
+                >
+                  <span className={styles.targetInner}>
+                    {isDone ? target.doneItems[i] : target.items[i]}
+                  </span>
+                </button>
+              );
+            })}
           </div>
-          <div className={styles.hint}>タップしてね！👆</div>
+
+          {/* タップヒント（次のターゲットを示す手のアイコン） */}
+          <div className={styles.hint}>
+            👆
+          </div>
         </div>
       ) : (
         <div className={styles.completeArea}>
+          <div className={styles.completeStars}>⭐⭐⭐⭐⭐</div>
           <div className={styles.completeEmoji}>🎉</div>
-          <div className={styles.completeText}>できた！すごい！</div>
-          <div className={styles.rewardPreview}>
-            ごほうび：{rewardLabel} ×{task.reward.amount}
-          </div>
           <button
             className={styles.backBtn}
             onClick={() => {
@@ -118,7 +127,7 @@ export function TaskPlayScreen() {
               setScreen('task');
             }}
           >
-            もどる 🏡
+            👍
           </button>
         </div>
       )}

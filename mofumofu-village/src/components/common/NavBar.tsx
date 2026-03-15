@@ -1,34 +1,43 @@
+import { useState } from 'react';
 import { useGameStore } from '../../store/gameStore';
 import type { Screen } from '../../types';
 import { playTap } from '../../utils/sound';
 import styles from './NavBar.module.css';
 
-const navItems: { screen: Screen; emoji: string; label: string }[] = [
-  { screen: 'village', emoji: '🏡', label: 'むら' },
-  { screen: 'task', emoji: '✋', label: 'おてつだい' },
-  { screen: 'inventory', emoji: '🎒', label: 'もちもの' },
-  { screen: 'room', emoji: '🏠', label: 'おへや' },
+const navItems: { screen: Screen; emoji: string; activeEmoji: string }[] = [
+  { screen: 'village', emoji: '🏡', activeEmoji: '🌈' },
+  { screen: 'task', emoji: '✋', activeEmoji: '⭐' },
+  { screen: 'inventory', emoji: '🎒', activeEmoji: '💝' },
+  { screen: 'room', emoji: '🏠', activeEmoji: '✨' },
 ];
 
 export function NavBar() {
   const screen = useGameStore((s) => s.screen);
   const setScreen = useGameStore((s) => s.setScreen);
+  const [tappedIdx, setTappedIdx] = useState<number | null>(null);
 
   return (
     <nav className={styles.nav}>
-      {navItems.map((item) => (
-        <button
-          key={item.screen}
-          className={`${styles.navBtn} ${screen === item.screen ? styles.active : ''}`}
-          onClick={() => {
-            playTap();
-            setScreen(item.screen);
-          }}
-        >
-          <span className={styles.emoji}>{item.emoji}</span>
-          <span className={styles.label}>{item.label}</span>
-        </button>
-      ))}
+      {navItems.map((item, i) => {
+        const isActive = screen === item.screen;
+        return (
+          <button
+            key={item.screen}
+            className={`${styles.navBtn} ${isActive ? styles.active : ''} ${tappedIdx === i ? styles.tapped : ''}`}
+            onClick={() => {
+              playTap();
+              setTappedIdx(i);
+              setTimeout(() => setTappedIdx(null), 400);
+              setScreen(item.screen);
+            }}
+          >
+            <span className={styles.emoji}>
+              {isActive ? item.activeEmoji : item.emoji}
+            </span>
+            {isActive && <span className={styles.activeDot} />}
+          </button>
+        );
+      })}
     </nav>
   );
 }

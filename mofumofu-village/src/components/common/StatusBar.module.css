@@ -1,8 +1,8 @@
 .bar {
   display: flex;
-  gap: 16px;
-  padding: 8px 16px;
-  padding-top: max(8px, env(safe-area-inset-top));
+  gap: 10px;
+  padding: 10px 14px;
+  padding-top: max(10px, env(safe-area-inset-top));
   position: fixed;
   top: 0;
   right: 0;
@@ -12,21 +12,33 @@
 .item {
   display: flex;
   align-items: center;
-  gap: 4px;
-  background: rgba(255, 255, 255, 0.9);
-  padding: 6px 12px;
-  border-radius: 20px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  gap: 6px;
+  background: rgba(255, 255, 255, 0.95);
+  padding: 8px 16px;
+  border-radius: 24px;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+  transition: transform 0.2s;
+}
+
+.bounce {
+  animation: itemBounce 0.5s ease-out;
 }
 
 .icon {
-  font-size: 20px;
+  font-size: 26px;
 }
 
 .count {
-  font-size: 18px;
-  font-weight: 700;
+  font-size: 22px;
+  font-weight: 800;
   color: var(--text);
-  min-width: 20px;
+  min-width: 24px;
   text-align: center;
+}
+
+@keyframes itemBounce {
+  0% { transform: scale(1); }
+  30% { transform: scale(1.3); }
+  60% { transform: scale(0.9); }
+  100% { transform: scale(1); }
 }
