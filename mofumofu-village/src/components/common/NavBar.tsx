@@ -7,6 +7,7 @@ import styles from './NavBar.module.css';
 const navItems: { screen: Screen; emoji: string; activeEmoji: string }[] = [
   { screen: 'village', emoji: '🏡', activeEmoji: '🌈' },
   { screen: 'task', emoji: '✋', activeEmoji: '⭐' },
+  { screen: 'album', emoji: '📷', activeEmoji: '📸' },
   { screen: 'inventory', emoji: '🎒', activeEmoji: '💝' },
   { screen: 'room', emoji: '🏠', activeEmoji: '✨' },
 ];

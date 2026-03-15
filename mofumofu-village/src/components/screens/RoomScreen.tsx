@@ -1,9 +1,10 @@
 import { useState, useCallback, useMemo } from 'react';
 import { useGameStore } from '../../store/gameStore';
-import { furnitureList, getFurnitureById } from '../../data/furniture';
+import { furnitureList, furnitureCategories, getFurnitureById } from '../../data/furniture';
 import { ROOM_GRID_COLS, ROOM_GRID_ROWS } from '../../data/constants';
 import { playTap, playSuccess } from '../../utils/sound';
 import { GameLayout } from '../common/GameLayout';
+import type { FurnitureCategory } from '../../types';
 import styles from './RoomScreen.module.css';
 
 type RoomMode = 'view' | 'place' | 'remove';
@@ -34,12 +35,20 @@ export function RoomScreen() {
   const [mode, setMode] = useState<RoomMode>('view');
   const [selectedFurnitureId, setSelectedFurnitureId] = useState<string | null>(null);
   const [selectedPlacedIdx, setSelectedPlacedIdx] = useState<number | null>(null);
+  const [selectedCategory, setSelectedCategory] = useState<FurnitureCategory>('furniture');
 
   const placedIds = useMemo(() => placedFurniture.map((pf) => pf.furnitureId), [placedFurniture]);
   const unplacedFurniture = useMemo(
     () => getUnplacedFurniture(ownedFurniture, placedIds),
     [ownedFurniture, placedIds]
   );
+
+  const filteredUnplaced = useMemo(() => {
+    return unplacedFurniture.filter(([id]) => {
+      const f = getFurnitureById(id);
+      return f?.category === selectedCategory;
+    });
+  }, [unplacedFurniture, selectedCategory]);
 
   const getFurnitureAt = useCallback((x: number, y: number) => {
     return placedFurniture.findIndex((pf) => pf.x === x && pf.y === y);
@@ -102,13 +111,26 @@ export function RoomScreen() {
         </button>
       </div>
 
-      {/* 家具パレット */}
+      {/* 家具パレット（カテゴリタブ付き） */}
       {mode === 'place' && (
-        <FurniturePalette
-          items={unplacedFurniture}
-          selectedId={selectedFurnitureId}
-          onSelect={(id) => { playTap(); setSelectedFurnitureId(id); }}
-        />
+        <>
+          <div className={styles.categoryTabs}>
+            {furnitureCategories.map((cat) => (
+              <button
+                key={cat.id}
+                className={`${styles.categoryTab} ${selectedCategory === cat.id ? styles.categoryActive : ''}`}
+                onClick={() => { playTap(); setSelectedCategory(cat.id); setSelectedFurnitureId(null); }}
+              >
+                {cat.emoji}
+              </button>
+            ))}
+          </div>
+          <FurniturePalette
+            items={filteredUnplaced}
+            selectedId={selectedFurnitureId}
+            onSelect={(id) => { playTap(); setSelectedFurnitureId(id); }}
+          />
+        </>
       )}
 
       {/* グリッド */}

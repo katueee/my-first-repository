@@ -48,8 +48,8 @@
   z-index: 10;
   transition: transform 0.15s;
   /* タッチターゲット拡大 */
-  min-width: 100px;
-  min-height: 100px;
+  min-width: 80px;
+  min-height: 80px;
 }
 
 .animal:active {
@@ -70,7 +70,7 @@
 }
 
 .animalEmoji {
-  font-size: 76px;
+  font-size: 60px;
   filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.18));
   transition: transform 0.2s;
 }

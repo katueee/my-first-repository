@@ -1,17 +1,26 @@
+import { useEffect, useMemo } from 'react';
 import { useGameStore } from '../../store/gameStore';
-import { taskTemplates } from '../../data/tasks';
+import { getDailyTasks } from '../../data/tasks';
 import { REWARD_EMOJI } from '../../data/constants';
 import { playTap } from '../../utils/sound';
 import { GameLayout } from '../common/GameLayout';
 import styles from './TaskScreen.module.css';
 
-/** おてつだい選択画面 */
+/** おてつだい選択画面（日替わり） */
 export function TaskScreen() {
   const completedTaskIds = useGameStore((s) => s.player.completedTaskIds);
+  const currentDay = useGameStore((s) => s.currentDay);
+  const refreshDailyTasks = useGameStore((s) => s.refreshDailyTasks);
   const setActiveTask = useGameStore((s) => s.setActiveTask);
   const setScreen = useGameStore((s) => s.setScreen);
 
-  const allDone = completedTaskIds.length >= taskTemplates.length;
+  // 画面表示時に日替わりチェック
+  useEffect(() => {
+    refreshDailyTasks();
+  }, [refreshDailyTasks]);
+
+  const dailyTasks = useMemo(() => getDailyTasks(currentDay), [currentDay]);
+  const allDone = dailyTasks.every((t) => completedTaskIds.includes(t.id));
 
   return (
     <GameLayout className={styles.bg}>
@@ -20,7 +29,7 @@ export function TaskScreen() {
       </div>
 
       <div className={styles.taskList}>
-        {taskTemplates.map((task, i) => {
+        {dailyTasks.map((task, i) => {
           const done = completedTaskIds.includes(task.id);
           return (
             <button

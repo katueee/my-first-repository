@@ -8,11 +8,13 @@ import { GameLayout } from '../common/GameLayout';
 import type { Animal, AnimalId, Dialogue } from '../../types';
 import styles from './VillageScreen.module.css';
 
-/** 動物の村での配置位置 */
+/** 動物の村での配置位置（5匹対応） */
 const ANIMAL_POSITIONS = [
-  { left: '15%', top: '30%' },
-  { left: '58%', top: '24%' },
-  { left: '35%', top: '52%' },
+  { left: '10%', top: '28%' },
+  { left: '55%', top: '22%' },
+  { left: '30%', top: '46%' },
+  { left: '65%', top: '50%' },
+  { left: '12%', top: '60%' },
 ];
 
 /** 村画面 */
@@ -80,7 +82,7 @@ export function VillageScreen() {
           <button
             key={animal.id}
             className={`${styles.animal} ${tappedId === animal.id ? styles.animalTapped : ''}`}
-            style={{ left: ANIMAL_POSITIONS[i]?.left, top: ANIMAL_POSITIONS[i]?.top, animationDelay: `${i * 0.7}s` }}
+            style={{ left: ANIMAL_POSITIONS[i]?.left, top: ANIMAL_POSITIONS[i]?.top, animationDelay: `${i * 0.5}s` }}
             onClick={() => startTalk(animal)}
           >
             <span className={styles.speechHint}>💬</span>
@@ -114,7 +116,7 @@ export function VillageScreen() {
   );
 }
 
-/** 村の背景装飾（静的なのでメモ化不要、分離して見通し改善） */
+/** 村の背景装飾 */
 function VillageBackground() {
   return (
     <div className={styles.bgLayer}>

@@ -1,10 +1,10 @@
 // もふもふ どうぶつ村 - 型定義
 
 /** 動物の種類 */
-export type AnimalType = 'rabbit' | 'bear' | 'cat';
+export type AnimalType = 'rabbit' | 'bear' | 'cat' | 'dog' | 'penguin';
 
 /** 動物ID */
-export type AnimalId = 'mimi' | 'popo' | 'lulu';
+export type AnimalId = 'mimi' | 'popo' | 'lulu' | 'koro' | 'penpen';
 
 /** 動物データ */
 export interface Animal {
@@ -41,12 +41,16 @@ export interface Reward {
   furnitureId?: string;
 }
 
+/** 家具カテゴリ */
+export type FurnitureCategory = 'furniture' | 'nature' | 'decor';
+
 /** 家具アイテム */
 export interface Furniture {
   id: string;
   name: string;
   emoji: string;
   color: string;
+  category: FurnitureCategory;
 }
 
 /** 配置済み家具 */
@@ -57,7 +61,7 @@ export interface PlacedFurniture {
 }
 
 /** タスクの種類 */
-export type TaskType = 'water' | 'leaves' | 'snack';
+export type TaskType = 'water' | 'leaves' | 'snack' | 'sweep' | 'laundry';
 
 /** おてつだいタスク定義 */
 export interface TaskTemplate {
@@ -73,8 +77,17 @@ export interface TaskTargetVisuals {
   doneItems: string[];
 }
 
+/** アルバムエントリ */
+export interface AlbumEntry {
+  id: string;
+  emoji: string;
+  title: string;
+  animalId?: AnimalId;
+  threshold: number; // 友好度閾値
+}
+
 /** ゲーム画面 */
-export type Screen = 'title' | 'village' | 'task' | 'taskPlay' | 'inventory' | 'room';
+export type Screen = 'title' | 'village' | 'task' | 'taskPlay' | 'inventory' | 'room' | 'album' | 'parentSettings';
 
 /** プレイヤーデータ */
 export interface Player {
@@ -85,12 +98,19 @@ export interface Player {
   tutorialDone: boolean;
 }
 
+/** 設定データ */
+export interface Settings {
+  soundEnabled: boolean;
+}
+
 /** セーブデータ */
 export interface SaveData {
   player: Player;
   animals: Animal[];
   placedFurniture: PlacedFurniture[];
   currentDay: number;
+  lastTaskDate: string; // YYYY-MM-DD: 最後にタスクリセットした日
+  settings: Settings;
   lastSaved: string;
   version: number;
 }

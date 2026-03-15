@@ -1,7 +1,7 @@
 import { useState, useCallback } from 'react';
 import { useGameStore } from '../../store/gameStore';
 import { useReward } from '../../hooks/useReward';
-import { taskTemplates, taskTargetVisuals } from '../../data/tasks';
+import { allTaskTemplates, taskTargetVisuals } from '../../data/tasks';
 import { TASK_TOTAL_TAPS } from '../../data/constants';
 import { playTap, playSuccess } from '../../utils/sound';
 import styles from './TaskPlayScreen.module.css';
@@ -13,7 +13,7 @@ export function TaskPlayScreen() {
   const setScreen = useGameStore((s) => s.setScreen);
   const { grantReward } = useReward();
 
-  const task = taskTemplates.find((t) => t.id === activeTaskId);
+  const task = allTaskTemplates.find((t) => t.id === activeTaskId);
   const [progress, setProgress] = useState(0);
   const [completed, setCompleted] = useState(false);
   const [lastTapped, setLastTapped] = useState(-1);

@@ -52,6 +52,36 @@
   animation: activePulse 1.5s ease-in-out infinite;
 }
 
+/* カテゴリタブ */
+.categoryTabs {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  padding: 4px 16px;
+}
+
+.categoryTab {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  font-size: 24px;
+  background: white;
+  box-shadow: 0 2px 0 #E0D0B0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s;
+}
+
+.categoryTab:active {
+  transform: translateY(1px);
+}
+
+.categoryActive {
+  background: #FFE4E1;
+  box-shadow: 0 2px 0 #D4929E, 0 0 10px rgba(255, 182, 193, 0.3);
+}
+
 /* 家具パレット */
 .palette {
   display: flex;

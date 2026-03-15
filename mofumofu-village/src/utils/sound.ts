@@ -5,8 +5,20 @@
  */
 
 let audioContext: AudioContext | null = null;
+let _soundEnabled = true;
+
+/** 音ON/OFFの取得 */
+export function isSoundEnabled(): boolean {
+  return _soundEnabled;
+}
+
+/** 音ON/OFFの設定 */
+export function setSoundEnabled(enabled: boolean): void {
+  _soundEnabled = enabled;
+}
 
 function getAudioContext(): AudioContext | null {
+  if (!_soundEnabled) return null;
   if (!audioContext && typeof AudioContext !== 'undefined') {
     audioContext = new AudioContext();
   }

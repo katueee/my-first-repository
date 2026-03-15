@@ -25,3 +25,8 @@ export const ROOM_GRID_ROWS = 4;
 
 /** 仲良し度の上昇量（会話1回あたり） */
 export const FRIENDSHIP_PER_TALK = 3;
+
+/** 今日の日付をYYYY-MM-DD形式で取得 */
+export function getTodayDateString(): string {
+  return new Date().toISOString().slice(0, 10);
+}

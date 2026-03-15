@@ -5,6 +5,8 @@ import { TaskScreen } from './components/screens/TaskScreen';
 import { TaskPlayScreen } from './components/screens/TaskPlayScreen';
 import { InventoryScreen } from './components/screens/InventoryScreen';
 import { RoomScreen } from './components/screens/RoomScreen';
+import { AlbumScreen } from './components/screens/AlbumScreen';
+import { ParentSettingsScreen } from './components/screens/ParentSettingsScreen';
 import { RewardPopup } from './components/common/RewardPopup';
 
 function App() {
@@ -18,6 +20,8 @@ function App() {
       case 'taskPlay': return <TaskPlayScreen />;
       case 'inventory': return <InventoryScreen />;
       case 'room': return <RoomScreen />;
+      case 'album': return <AlbumScreen />;
+      case 'parentSettings': return <ParentSettingsScreen />;
       default: return <TitleScreen />;
     }
   };

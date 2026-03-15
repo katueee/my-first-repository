@@ -1,10 +1,12 @@
 import { create } from 'zustand';
-import type { Animal, PlacedFurniture, Player, RewardType, Screen, SaveData } from '../types';
+import type { Animal, PlacedFurniture, Player, RewardType, Screen, SaveData, Settings } from '../types';
 import { initialAnimals } from '../data/animals';
 import { getFurnitureById } from '../data/furniture';
+import { getTodayDateString } from '../data/constants';
+import { setSoundEnabled } from '../utils/sound';
 
 const SAVE_KEY = 'mofumofu-village-save';
-const SAVE_VERSION = 1;
+const SAVE_VERSION = 2;
 
 const defaultPlayer: Player = {
   hearts: 5,
@@ -14,11 +16,21 @@ const defaultPlayer: Player = {
   tutorialDone: false,
 };
 
+const defaultSettings: Settings = {
+  soundEnabled: true,
+};
+
 function loadSave(): SaveData | null {
   try {
     const raw = localStorage.getItem(SAVE_KEY);
     if (!raw) return null;
     const data: SaveData = JSON.parse(raw);
+    // v1 → v2 マイグレーション
+    if (data.version === 1) {
+      data.lastTaskDate = '';
+      data.settings = defaultSettings;
+      data.version = 2;
+    }
     if (data.version !== SAVE_VERSION) return null;
     return data;
   } catch {
@@ -40,6 +52,8 @@ interface GameState {
   animals: Animal[];
   placedFurniture: PlacedFurniture[];
   currentDay: number;
+  lastTaskDate: string;
+  settings: Settings;
   activeTaskId: string | null;
   showReward: RewardPopupData | null;
 
@@ -58,11 +72,15 @@ interface GameState {
   // タスク操作
   setActiveTask: (taskId: string | null) => void;
   completeTask: (taskId: string) => void;
+  refreshDailyTasks: () => void;
 
   // 家具配置
   placeFurniture: (furnitureId: string, x: number, y: number) => void;
   removePlacedFurniture: (index: number) => void;
   moveFurniture: (index: number, x: number, y: number) => void;
+
+  // 設定
+  toggleSound: () => void;
 
   // 報酬演出
   showRewardPopup: (type: RewardType, amount: number, emoji: string) => void;
@@ -76,12 +94,29 @@ interface GameState {
 export const useGameStore = create<GameState>((set, get) => {
   const saved = loadSave();
 
+  // 初回ロード時にサウンド設定を適用
+  const initialSettings = saved?.settings ?? defaultSettings;
+  setSoundEnabled(initialSettings.soundEnabled);
+
+  // 初回ロード時に既存の動物リストに新しい動物を追加（v1→v2移行対応）
+  const mergeAnimals = (savedAnimals: Animal[]): Animal[] => {
+    const result = [...savedAnimals];
+    for (const animal of initialAnimals) {
+      if (!result.find((a) => a.id === animal.id)) {
+        result.push({ ...animal });
+      }
+    }
+    return result;
+  };
+
   return {
     screen: 'title',
     player: saved?.player ?? defaultPlayer,
-    animals: saved?.animals ?? initialAnimals.map((a) => ({ ...a })),
+    animals: saved ? mergeAnimals(saved.animals) : initialAnimals.map((a) => ({ ...a })),
     placedFurniture: saved?.placedFurniture ?? [],
     currentDay: saved?.currentDay ?? 1,
+    lastTaskDate: saved?.lastTaskDate ?? '',
+    settings: initialSettings,
     activeTaskId: null,
     showReward: null,
 
@@ -130,6 +165,19 @@ export const useGameStore = create<GameState>((set, get) => {
       get().save();
     },
 
+    refreshDailyTasks: () => {
+      const today = getTodayDateString();
+      const state = get();
+      if (state.lastTaskDate !== today) {
+        set((s) => ({
+          player: { ...s.player, completedTaskIds: [] },
+          currentDay: s.currentDay + (s.lastTaskDate ? 1 : 0),
+          lastTaskDate: today,
+        }));
+        get().save();
+      }
+    },
+
     placeFurniture: (furnitureId, x, y) => {
       set((s) => ({
         placedFurniture: [...s.placedFurniture, { furnitureId, x, y }],
@@ -153,6 +201,15 @@ export const useGameStore = create<GameState>((set, get) => {
       get().save();
     },
 
+    toggleSound: () => {
+      set((s) => {
+        const newEnabled = !s.settings.soundEnabled;
+        setSoundEnabled(newEnabled);
+        return { settings: { ...s.settings, soundEnabled: newEnabled } };
+      });
+      get().save();
+    },
+
     showRewardPopup: (type, amount, emoji) => set({ showReward: { type, amount, emoji } }),
     hideRewardPopup: () => set({ showReward: null }),
 
@@ -163,6 +220,8 @@ export const useGameStore = create<GameState>((set, get) => {
         animals: state.animals,
         placedFurniture: state.placedFurniture,
         currentDay: state.currentDay,
+        lastTaskDate: state.lastTaskDate,
+        settings: state.settings,
         lastSaved: new Date().toISOString(),
         version: SAVE_VERSION,
       };
@@ -175,12 +234,15 @@ export const useGameStore = create<GameState>((set, get) => {
 
     resetGame: () => {
       localStorage.removeItem(SAVE_KEY);
+      setSoundEnabled(true);
       set({
         screen: 'title',
         player: defaultPlayer,
         animals: initialAnimals.map((a) => ({ ...a })),
         placedFurniture: [],
         currentDay: 1,
+        lastTaskDate: '',
+        settings: defaultSettings,
         activeTaskId: null,
         showReward: null,
       });

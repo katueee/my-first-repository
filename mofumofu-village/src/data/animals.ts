@@ -32,6 +32,26 @@ export const initialAnimals: Animal[] = [
     emoji: '🐱',
     color: '#DDA0DD',
   },
+  {
+    id: 'koro',
+    name: 'コロ',
+    type: 'dog',
+    personality: 'やんちゃ',
+    likes: 'あそび',
+    friendshipLevel: 0,
+    emoji: '🐶',
+    color: '#F4A460',
+  },
+  {
+    id: 'penpen',
+    name: 'ペンペン',
+    type: 'penguin',
+    personality: 'まじめ',
+    likes: 'おほしさま',
+    friendshipLevel: 0,
+    emoji: '🐧',
+    color: '#87CEEB',
+  },
 ];
 
 /** 会話データ（動物IDでインデックス） */
@@ -102,6 +122,52 @@ export const dialogues: Record<AnimalId, Dialogue[]> = {
       choices: [
         { text: 'すてき！🌟', response: 'にゃふふ、おきにいり なの！', reward: { type: 'heart', amount: 2 } },
         { text: 'いろきれい！🎨', response: 'でしょ？ルルの センスよ！', reward: { type: 'star', amount: 1 } },
+      ],
+    },
+  ],
+  koro: [
+    {
+      text: 'わんわん！いっしょに はしろう！🏃',
+      choices: [
+        { text: 'よーいどん！💨', response: 'やったー！ぼく はやいよ！', reward: { type: 'heart', amount: 2 } },
+        { text: 'まてまて～！🐾', response: 'わふっ！おいかけっこ だいすき！', reward: { type: 'heart', amount: 1 } },
+      ],
+    },
+    {
+      text: 'ボール みつけたよ！あそぼ！⚽',
+      choices: [
+        { text: 'なげるよ！🎾', response: 'わん！とってくるね！', reward: { type: 'star', amount: 1 } },
+        { text: 'じょうず！👏', response: 'えへへ、もっと ほめて！', reward: { type: 'heart', amount: 2 } },
+      ],
+    },
+    {
+      text: 'しっぽ ふりふり～！きょうも げんきだよ！🐕',
+      choices: [
+        { text: 'いいこ！🥰', response: 'わふー！なでなで して！', reward: { type: 'heart', amount: 2 } },
+        { text: 'げんきだね！✨', response: 'うん！まいにち たのしい！', reward: { type: 'heart', amount: 1 } },
+      ],
+    },
+  ],
+  penpen: [
+    {
+      text: 'きょうの おほしさま、きれいだね～ ⭐',
+      choices: [
+        { text: 'きらきら！✨', response: 'うん、ずっと みてたいな…', reward: { type: 'star', amount: 2 } },
+        { text: 'いっしょにみよ！🌙', response: 'わぁ、うれしい…ぺんっ', reward: { type: 'heart', amount: 2 } },
+      ],
+    },
+    {
+      text: 'ぺんぺん、おさかな つかまえたよ！🐟',
+      choices: [
+        { text: 'すごい！🎉', response: 'えへ…とくい なんだ', reward: { type: 'heart', amount: 1 } },
+        { text: 'おいしそう！😋', response: 'はんぶんこ するね！', reward: { type: 'heart', amount: 2 } },
+      ],
+    },
+    {
+      text: 'すべって ころんじゃった…ぺんっ 🧊',
+      choices: [
+        { text: 'だいじょうぶ？💕', response: 'うん…やさしいね、ありがと', reward: { type: 'heart', amount: 2 } },
+        { text: 'かわいい！😆', response: 'もー！わらわないで～', reward: { type: 'star', amount: 1 } },
       ],
     },
   ],
